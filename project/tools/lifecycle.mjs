@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { Address, Contract, Networks, StrKey, Transaction, TransactionBuilder, rpc, scValToNative,
   nativeToScVal, hash } from '@stellar/stellar-sdk';
-import { SAC } from '../src/escrow.mjs';
+import { SAC, evidenceCommitment } from '../src/escrow.mjs';
 import { APPROVED_WASM, assertInitialEscrow } from './inspect.mjs';
 import { RPC, checkWallets, roleAddresses } from './preflight.mjs';
 import { request, readEscrow, validateDeploy } from './tw.mjs';
@@ -12,6 +12,30 @@ const hex=value=>Buffer.from(value).toString('hex');
 const address=value=>Address.fromScAddress(value).toString();
 const equalXdr=(a,b)=>hex(a.toXdr())===hex(b.toXdr());
 const check=(condition,message)=>{if(!condition)throw new Error(message);};
+
+function decodeAction(result,{contractId,signer,method}) {
+  const tx=TransactionBuilder.fromXDR(result.unsignedXdr,Networks.TESTNET);
+  check(tx instanceof Transaction&&tx.signatures.length===0&&tx.source===signer&&tx.operations.length===1,
+    'Unexpected source, envelope or signature');
+  check(hex(tx.hash())===result.txHash.toLowerCase(),'Testnet hash mismatch');
+  check(Number(tx.timeBounds?.maxTime??0)===0||Number(tx.timeBounds.maxTime)>Date.now()/1000,'XDR expired');
+  const op=tx.operations[0];
+  check((!op.source||op.source===signer)&&op.type==='invokeHostFunction'&&op.func.type==='hostFunctionTypeInvokeContract',
+    'Unexpected contract operation');
+  const call=op.func.invokeContract;
+  check(address(call.contractAddress)===contractId&&call.functionName.toStringStrict()===method,
+    'Unexpected contract or function');
+  function rootAuthorization(entries,children) {
+    check(entries.length===1,'Unexpected number of authorizations');
+    const entry=entries[0];
+    check(entry.credentials.type==='sorobanCredentialsSourceAccount','Unexpected credential');
+    const root=entry.rootInvocation;
+    check(root.function.type==='sorobanAuthorizedFunctionTypeContractFn'&&equalXdr(root.function.contractFn,call)&&
+      root.subInvocations.length===children,'Unexpected authorization root or child count');
+    return root.subInvocations;
+  }
+  return {tx,op,call,rootAuthorization};
+}
 
 export async function loadEscrow(server,id) {
   check(StrKey.isValidContract(id),'Invalid escrow contract ID');
@@ -33,27 +57,11 @@ export async function sacBalance(server,id,source) {
 }
 
 export function inspectFund(result,{contractId,company,escrow}) {
-  const tx=TransactionBuilder.fromXDR(result.unsignedXdr,Networks.TESTNET);
-  check(tx instanceof Transaction&&tx.signatures.length===0&&tx.source===company&&tx.operations.length===1,
-    'Unexpected funding source, envelope or signature');
-  check(hex(tx.hash())===result.txHash.toLowerCase(),'Funding Testnet hash mismatch');
-  check(Number(tx.timeBounds?.maxTime??0)===0||Number(tx.timeBounds.maxTime)>Date.now()/1000,'Funding XDR expired');
-  const op=tx.operations[0];
-  check((!op.source||op.source===company)&&op.type==='invokeHostFunction'&&op.func.type==='hostFunctionTypeInvokeContract',
-    'Unexpected funding operation');
-  const call=op.func.invokeContract;
-  check(address(call.contractAddress)===contractId&&call.functionName.toStringStrict()==='fund_escrow'&&call.args.length===3,
-    'Unexpected funding contract or function');
-  check(scValToNative(call.args[0])===company&&equalXdr(call.args[1],escrow)&&scValToNative(call.args[2])===100_000_000n,
+  const {tx,op,call,rootAuthorization}=decodeAction(result,{contractId,signer:company,method:'fund_escrow'});
+  check(call.args.length===3&&scValToNative(call.args[0])===company&&equalXdr(call.args[1],escrow)&&scValToNative(call.args[2])===100_000_000n,
     'Funding signer, expected escrow or amount mismatch');
   function authorizations(entries) {
-    check(entries.length===1,'Unexpected number of funding authorizations');
-    const entry=entries[0];
-    check(entry.credentials.type==='sorobanCredentialsSourceAccount','Unexpected funding credential');
-    const root=entry.rootInvocation;
-    check(root.function.type==='sorobanAuthorizedFunctionTypeContractFn'&&equalXdr(root.function.contractFn,call)&&root.subInvocations.length===1,
-      'Unexpected funding authorization root');
-    const child=root.subInvocations[0];
+    const [child]=rootAuthorization(entries,1);
     check(child.function.type==='sorobanAuthorizedFunctionTypeContractFn'&&child.subInvocations.length===0,
       'Unexpected funding authorization child');
     const transfer=child.function.contractFn;
@@ -96,9 +104,57 @@ async function prepareFund(contractId,env,server) {
     simulatedLedger:simulation.latestLedger},null,2));
 }
 
+export function inspectAttest(result,{contractId,plant,evidenceReference}) {
+  const {tx,op,call,rootAuthorization}=decodeAction(result,{contractId,signer:plant,method:'change_milestone_status'});
+  const [updates,signer]=call.args.map(scValToNative);
+  check(call.args.length===2&&signer===plant&&Array.isArray(updates)&&updates.length===1,
+    'Unexpected milestone signer or update count');
+  const update=updates[0];
+  check(update.milestone_index===0&&update.new_status==='completed'&&update.new_evidence===evidenceReference,
+    'Milestone index, status or evidence commitment mismatch');
+  const authorizations=entries=>rootAuthorization(entries,0);
+  authorizations(op.auth);
+  return {tx,authorizations,auth:{signer:plant,function:'change_milestone_status',index:0,status:'completed',evidenceReference}};
+}
+
+async function prepareAttest(contractId,input,env,server) {
+  const {company,plant}=roleAddresses(env);
+  const payload=validateDeploy(JSON.parse(await readFile('deploy.local.json','utf8')),env);
+  const manifest=JSON.parse(await readFile(input,'utf8'));
+  check(manifest.battery===payload.engagementId,'Evidence lot must match the escrow engagement');
+  const evidence=evidenceCommitment({...manifest,orderId:contractId});
+  const evidenceReference='sha256:'+evidence.sha256;
+  const [wallets,network,escrow,balance]=await Promise.all([
+    checkWallets(env),server.getNetwork(),loadEscrow(server,contractId),sacBalance(server,contractId,company),
+  ]);
+  check(network.passphrase===Networks.TESTNET,'RPC network mismatch');
+  assertInitialEscrow(escrow.value,payload);
+  check(balance===100_000_000n,'Expected funded escrow of exactly 10 USDC');
+  const target='.local/unsigned-attest.json';
+  await mkdir('.local',{recursive:true});
+  await writeFile(target,JSON.stringify({mode:'BUILD_ATTEMPT_STARTED'}),{flag:'wx',mode:0o600});
+  const data=await request('/change-milestone-status',{key:env.TRUSTLESS_WORK_API_KEY,method:'POST',
+    payload:{contractId,serviceProvider:plant,updates:[{index:0,newStatus:'completed',newEvidence:evidenceReference}]}});
+  check(typeof data.unsignedXdr==='string'&&/^[0-9a-f]{64}$/i.test(data.txHash),'Unexpected evidence response');
+  const result={mode:'UNSIGNED_UNVERIFIED',contractId,txHash:data.txHash,unsignedXdr:data.unsignedXdr,evidence};
+  await writeFile(target,JSON.stringify(result,null,2),{mode:0o600});
+  const {tx,auth,authorizations}=inspectAttest(result,{contractId,plant,evidenceReference});
+  const simulation=await server.simulateTransaction(tx,undefined,'enforce');
+  check(rpc.Api.isSimulationSuccess(simulation)&&!rpc.Api.isSimulationRestore(simulation)&&simulation.result,
+    'Evidence RPC simulation failed or requires restoration');
+  authorizations(simulation.result.auth);
+  check(BigInt(tx.fee)>=BigInt(simulation.minResourceFee),'Insufficient evidence resource fee');
+  await writeFile('.local/unsigned-attest.xdr',result.unsignedXdr,{flag:'wx',mode:0o600});
+  console.log(JSON.stringify({mode:'UNSIGNED_INSPECTED',txHash:result.txHash,contractId,auth,evidence,
+    feeStroops:tx.fee,expiresAt:new Date(Number(tx.timeBounds.maxTime)*1000).toISOString(),
+    simulatedLedger:simulation.latestLedger,walletPreflightLedger:wallets.ledger},null,2));
+}
+
 async function main() {
-  const [action,id,confirm]=process.argv.slice(2);
-  check(action==='fund'&&id&&confirm==='--confirm-testnet-unsigned-only','Usage: npm run escrow:fund -- CONTRACT_ID --confirm-testnet-unsigned-only');
-  await prepareFund(id,process.env,new rpc.Server(RPC,{timeout:20_000}));
+  const [action,id,input,confirm]=process.argv.slice(2);
+  const server=new rpc.Server(RPC,{timeout:20_000});
+  if(action==='fund'&&id&&input==='--confirm-testnet-unsigned-only') await prepareFund(id,process.env,server);
+  else if(action==='attest'&&id&&input&&confirm==='--confirm-testnet-unsigned-only') await prepareAttest(id,input,process.env,server);
+  else throw new Error('Usage: npm run escrow:fund -- CONTRACT_ID --confirm-testnet-unsigned-only or escrow:attest -- CONTRACT_ID EVIDENCE_JSON --confirm-testnet-unsigned-only');
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href)main().catch(error=>{console.error(error.message);process.exitCode=1;});

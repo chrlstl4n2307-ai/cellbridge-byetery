@@ -1,0 +1,10 @@
+{
+  "manifest": {
+    "version": 2,
+    "orderId": "CDIENBHGN7NXVQ3E72EAYN2NZHL6LYEKD4I6JLPFX6QJBOBPH7VDOUJM",
+    "battery": "CB-2026-001",
+    "date": "2026-12-20",
+    "description": "Testnet demonstration attestation for a sample battery recycling service. This sample record does not certify any physical recycling activity."
+  },
+  "sha256": "65b273d9eb6eeb677c5c44a410e28934b54b55dfa80bb6664136ff3eb07221d8"
+}
