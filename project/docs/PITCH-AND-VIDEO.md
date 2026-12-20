@@ -2,17 +2,21 @@
 
 ## Pitch
 
-Recycling companies and battery owners need a practical way to tie service payments to accountable milestones. CellBridge × Byetery connects battery-lot traceability with a programmable B2B recycling payment. The sponsor commits an agreed 10 USDC service amount in a single-release escrow. The plant records the lot, date and description of the completed service and commits the evidence with SHA-256. The sponsor reviews the attestation and approves the milestone for release. Trustless Work V2 manages escrow authorization on Stellar, Varial provides manual wallet signatures, and Reflector supplies a read-only market price reference. The same approach can serve repair, recovery and circular material supply chains.
+Recycling companies and battery owners need accountable milestones and predictable payment. CellBridge × Byetery connects battery-lot traceability with programmable B2B recycling escrow. A sponsor commits the agreed service amount, the plant records the lot, date and service description with a SHA-256 commitment, and the sponsor approves and releases payment. Trustless Work V2 manages escrow authorizations on Stellar, Varial supplies user-controlled signatures, and Reflector provides a live market reference.
+
+Our Testnet demonstration executed all four steps. The company locked 10 USDC, the recycling plant recorded a sample evidence commitment, and an atomic approval/release paid the plant 9.97 USDC with 0.03 USDC protocol fee. Every step has a successful public Stellar receipt. The framework can also apply to other accountable circular material services.
 
 ## 90-second recording script
 
+Start on the app's **Testnet run** view at http://127.0.0.1:3100. Use the actual receipts, and optionally switch to the interactive simulation to show evidence input. The verified test transaction history uses a sample recycling attestation.
+
 | Time | Show on screen | Narration |
 | --- | --- | --- |
-| 0–14 s | CellBridge title, campaign and lot | “Battery recycling services need accountable milestones and predictable payment. CellBridge connects Byetery's traceability expertise to programmable escrow on Stellar.” |
-| 14–28 s | Campaign amount, four role assignments, H0 verification | “For this demonstration we use one recycling service, ten test USDC, one approval and four clearly assigned actors. The sponsor funds and approves, the recycler submits evidence and receives the payment.” |
-| 28–43 s | Escrow creation and funding screens | “Trustless Work V2 constructs the escrow workflow. The user reviews the transaction and authorizes it through their Varial wallet. The service amount is fixed before funding.” |
-| 43–60 s | Evidence form, submit, SHA-256 | “The recycler enters a battery lot, date and service description. CellBridge creates a SHA-256 commitment that lets an evaluator identify the exact submitted attestation.” |
-| 60–76 s | Approval, release and actual receipts if available | “The company reviews the evidence and signs the approval and release. We can inspect the escrow state and payment on Stellar once those transactions confirm.” |
-| 76–90 s | Reflector quote, GitHub, closing title | “Reflector gives us a live USD market reference, while the agreed test-USDC amount remains fixed. CellBridge makes recycling evidence and service payment part of one reproducible workflow.” |
+| 0–14 s | Campaign title, lot and payment summary | “Battery recycling services need accountable milestones and predictable payment. CellBridge connects Byetery’s traceability expertise to programmable escrow on Stellar.” |
+| 14–28 s | Roles and first two receipts | “We use a ten-USDC Testnet service, one approval and four wallet roles. Varial 5 created the Trustless Work V2 escrow, and Varial 3 funded it with ten USDC.” |
+| 28–43 s | Evidence card, exact SHA-256, third transaction | “The plant records the battery lot, date and sample service description. A SHA-256 commitment binds that attestation to the escrow. Varial 4 recorded the hash on the completed milestone.” |
+| 43–59 s | Approval 1/1, fourth receipt and contract link | “The company then approved and released payment in one transaction. Stellar confirms one approval, completed evidence and the released contract state.” |
+| 59–74 s | Distribution panel and balance | “The actual payment was nine point nine seven USDC to the plant, with zero point zero three USDC protocol fee and zero platform fee. The escrow balance is zero.” |
+| 74–90 s | Reflector quote, repository and closing title | “Reflector provides a live USDC market reference. Four confirmed Testnet receipts, reproducible code and a separate interactive demo show how CellBridge ties evidence and service payment together.” |
 
-Use the simulation badge throughout any locally simulated action. Display actual Stellar Explorer links, escrow state and confirmed net payment only after H1–H3 succeed. As of 2026-12-20 14:43 UTC, H0 and Reflector have live read evidence, the API-generated V2 deploy envelope has passed inspection and simulation, and the new escrow has zero confirmed transactions. Re-record the transaction segments after confirmed execution.
+[Verified receipt history](LIVE-RECEIPTS.json) · [Repository](https://github.com/chrlstl4n2307-ai/cellbridge-byetery)

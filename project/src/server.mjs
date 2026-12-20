@@ -2,10 +2,12 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { newDemo, advanceDemo } from './escrow.mjs';
 import { readQuote } from './reflector.mjs';
+import { readLiveStatus } from './live-status.mjs';
 
 const files = new Map([
   ['/', ['index.html','text/html; charset=utf-8']],
   ['/app.js', ['app.js','text/javascript; charset=utf-8']],
+  ['/live.js', ['live.js','text/javascript; charset=utf-8']],
   ['/byetery.css', ['byetery.css','text/css; charset=utf-8']],
   ['/style.css', ['style.css','text/css; charset=utf-8']],
 ]);
@@ -38,6 +40,13 @@ const server = createServer(async (req,res)=>{
       try { return reply(res,200,await readQuote()); }
       catch { return reply(res,503,{error:'Reflector quote unavailable. Try again later.'}); }
     }
+    if(req.method==='GET' && path==='/api/testnet/receipts'){
+      return reply(res,200,JSON.parse(await readFile(new URL('../docs/LIVE-RECEIPTS.json',import.meta.url),'utf8')));
+    }
+    if(req.method==='GET' && path==='/api/testnet/status'){
+      try { return reply(res,200,await readLiveStatus()); }
+      catch { return reply(res,503,{error:'Current Testnet state unavailable. The verified receipt history remains available.'}); }
+    }
     if(req.method==='POST' && path.startsWith('/api/demo/')){
       // Loopback-only demo; no wallet authority or persistent real records.
       if(req.headers.origin && !['http://127.0.0.1:'+port,'http://localhost:'+port].includes(req.headers.origin)) return reply(res,403,{error:'Origin rejected'});
@@ -61,4 +70,4 @@ const server = createServer(async (req,res)=>{
     reply(res,404,{error:'Not found'});
   } catch(e){reply(res,400,{error:e.message||'Invalid request'});}
 });
-server.listen(port,'127.0.0.1',()=>console.log('CellBridge simulation: http://127.0.0.1:'+port));
+server.listen(port,'127.0.0.1',()=>console.log('CellBridge demo: http://127.0.0.1:'+port));

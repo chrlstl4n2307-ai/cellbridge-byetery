@@ -77,5 +77,5 @@ $('action-form').addEventListener('submit',async e=>{
   catch(e){message(e.message);}
   finally{busy=false;$('reset').disabled=false;render();}
 });
-reset();
+$('show-demo').addEventListener('click',()=>{if(!state&&!busy)reset();});
 refreshQuote();

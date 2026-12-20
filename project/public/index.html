@@ -1,22 +1,75 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CellBridge × Byetery</title><link rel="stylesheet" href="/byetery.css"><link rel="stylesheet" href="/style.css"></head>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>CellBridge × Byetery | Battery recycling escrow</title>
+  <link rel="stylesheet" href="/byetery.css">
+  <link rel="stylesheet" href="/style.css">
+</head>
 <body>
-<header class="cb-header"><a class="cb-brand" href="/"><span class="cb-mark">CB</span><span>CellBridge <small>× Byetery</small></span></a><span class="cb-env">DEMO · SIMULATED</span></header>
-<div class="cb-layout">
-<aside class="cb-side"><div class="cb-nav"><strong>Workspace</strong><a href="#overview">Escrow overview</a><a href="#evidence">Evidence</a><a href="#activity">Activity</a></div><div class="cb-side-note">Stellar Testnet<br>Trustless Work V2 · planned live integration<br><br>No funds are moved in this demo.</div></aside>
-<main class="cb-main" id="overview">
-<div class="cb-intro"><div><p class="cb-kicker">RECYCLING CAMPAIGN</p><h1>Battery circularity campaign</h1><p>Fund battery recycling, review its evidence, and release the service payment.</p></div><div class="cb-lot"><label for="lot">Battery lot</label><input id="lot" type="text" value="CB-2026-001" maxlength="32" pattern="[A-Z0-9-]{1,32}"><button id="reset" class="secondary">New demo batch</button></div></div>
-<div class="cb-summary"><div><small>Escrow commitment</small><strong>10.00 <span>USDC</span></strong><p>Test amount · simulated</p></div><div><small>Current status</small><strong class="cb-status" id="status">Draft</strong><p id="status-info">No escrow has been created.</p></div><div><small>Milestone</small><strong id="milestone">0 / 1</strong><p>Recycling evidence</p></div></div>
-<section class="cb-card cb-oracle" aria-labelledby="oracle-title"><div class="cb-card-head"><h2 id="oracle-title">Market reference</h2><button id="refresh-quote" type="button" class="secondary">Refresh quote</button></div><div id="oracle-output" role="status" aria-live="polite">Reading Reflector Testnet…</div><p><a href="https://stellar.expert/explorer/testnet/contract/CCYOZJCOPG34LLQQ7N24YXBM7LL62R7ONMZ3G6WZAAYPB5OYKOMJRN63" target="_blank" rel="noopener">Reflector Pulse contract</a> · External USDC/USD price reference for the nominal 10 USDC service amount.</p></section>
-<div class="cb-content">
-<section class="cb-card"><div class="cb-card-head"><h2>Order workflow</h2><span class="cb-badge" id="batch">CB-2026-001</span></div><ol id="steps" class="cb-steps"></ol>
-<form id="action-form"><label for="role">Act as role</label><select id="role"><option value="ADMIN">Administrator</option><option value="COMPANY">Company / sponsor</option><option value="PLANT">Recycling plant</option><option value="DISPUTE_RESOLVER">Dispute resolver</option></select><div id="reference-field" hidden><label for="evidence-date">Recycling date</label><input type="date" id="evidence-date"><label for="reference">Evidence description (sample data)</label><textarea id="reference" maxlength="500" placeholder="Sample certificate or delivery record and completed service"></textarea></div><button type="submit" id="action">Simulate creation</button></form><p class="cb-msg" id="msg" role="status" aria-live="polite"></p></section>
-<section class="cb-card"><h2>Escrow terms</h2><dl class="cb-terms"><dt>Network</dt><dd>Stellar Testnet</dd><dt>Asset</dt><dd>Test USDC</dd><dt>Gross amount</dt><dd>10 USDC</dd><dt>Approval quorum</dt><dd>1 / 1</dd><dt>Company</dt><dd>Fund, approve, release</dd><dt>Plant</dt><dd>Evidence, receive</dd><dt>Admin</dt><dd>Deploy</dd><dt>Dispute resolver</dt><dd>Separate role</dd><dt>Protocol fee</dt><dd>Not verified on chain</dd></dl><div class="cb-note"><strong>Demo boundary</strong><p>All role actions are simulated. No actual escrow contract ID, transaction hash, or payment is claimed.</p></div></section>
-</div>
-<section class="cb-card" id="evidence"><h2>Evidence commitment</h2><p>SHA-256 binds the lot, recycling date and description to an order. The commitment represents the submitted attestation.</p><div id="evidence-output" class="cb-note">No evidence has been submitted.</div></section>
-<section class="cb-card" id="activity"><h2>Activity</h2><div id="history"><p>No simulated operations yet.</p></div></section>
-<footer>Build Your Bridge · <a href="https://github.com/chrlstl4n2307-ai/cellbridge-byetery">Source &amp; handoff</a></footer>
-</main></div>
+<header class="cb-header">
+  <a class="cb-brand" href="/"><span class="cb-mark">CB</span><span>CellBridge <small>× Byetery</small></span></a>
+  <nav class="cb-modes" aria-label="Demo mode">
+    <button id="show-live" class="cb-mode active" aria-pressed="true">Testnet run</button>
+    <button id="show-demo" class="cb-mode" aria-pressed="false">Interactive demo</button>
+  </nav>
+  <span class="cb-build">Build Your Bridge 2026</span>
+</header>
+<main class="cb-shell">
+  <section id="live-view" aria-label="Verified Testnet escrow">
+    <div class="cb-intro live-intro">
+      <div><p class="cb-kicker">STELLAR TESTNET · TRUSTLESS WORK V2</p><h1>Battery circularity campaign</h1><p>Verified recycling escrow for battery lot <strong id="live-lot">CB-2026-001</strong>.</p></div>
+      <div class="cb-live-state"><span class="cb-pill" id="live-status">Loading receipt</span><button id="refresh-live" class="secondary" type="button">Refresh on-chain status</button></div>
+    </div>
+    <div id="live-load" class="cb-card" role="status">Loading the verified escrow receipt…</div>
+    <div id="live-content" class="cb-stack" hidden>
+      <section class="cb-summary live-summary" aria-label="Escrow payment summary">
+        <div><small>Agreed service amount</small><strong id="live-gross">—</strong><p>Circle Testnet USDC</p></div>
+        <div><small>Plant received</small><strong id="live-payout">—</strong><p>Confirmed token transfer</p></div>
+        <div><small>Current escrow balance</small><strong id="live-balance">—</strong><p id="live-approval">Approval —</p></div>
+      </section>
+      <section class="cb-network">
+        <div><small>Escrow contract</small><a id="live-contract" target="_blank" rel="noopener"></a></div>
+        <p id="live-check" role="status" aria-live="polite">Verified transaction snapshot</p>
+      </section>
+      <div class="cb-live-grid">
+        <section class="cb-card">
+          <div class="cb-card-head"><div><h2>Escrow lifecycle</h2><p class="cb-muted">Four transactions confirmed on Stellar Testnet.</p></div><span class="cb-pill">4 / 4</span></div>
+          <ol class="cb-receipts" id="live-transactions"></ol>
+        </section>
+        <section class="cb-card">
+          <h2>Payment distribution</h2><p class="cb-muted">One milestone. One atomic approval and release.</p>
+          <div class="cb-distribution"><div class="cb-distribution-line"><span>Gross escrow</span><strong id="distribution-gross">—</strong></div><div class="cb-distribution-line"><span>Trustless Work fee</span><strong id="distribution-protocol">—</strong></div><div class="cb-distribution-line"><span>Platform fee</span><strong id="distribution-platform">—</strong></div><div class="cb-distribution-result"><span>Net paid to plant</span><strong id="distribution-net">—</strong></div></div>
+          <p class="cb-note">Testnet tokens have no monetary value. The payment record is an on-chain demonstration.</p>
+        </section>
+      </div>
+      <div class="cb-live-grid">
+        <section class="cb-card" id="live-evidence"><h2>Recycling evidence</h2><p class="cb-muted">Evidence commitment recorded on the completed milestone.</p><div class="cb-evidence-meta"><div><small>Battery lot</small><strong id="evidence-lot">—</strong></div><div><small>Record date</small><strong id="evidence-record-date">—</strong></div></div><p id="evidence-description"></p><div class="cb-hash"><small>SHA-256 commitment</small><code id="evidence-hash"></code></div><a href="https://github.com/chrlstl4n2307-ai/cellbridge-byetery/blob/main/project/docs/DEMO-EVIDENCE.json" target="_blank" rel="noopener">View evidence manifest ↗</a></section>
+        <section class="cb-card"><h2>Wallet roles</h2><p class="cb-muted">Separate authority for each participant in the recycling service.</p><div id="live-roles" class="cb-roles"></div></section>
+      </div>
+    </div>
+  </section>
+  <section id="simulation-view" aria-label="Interactive simulation" hidden class="cb-stack">
+    <div class="cb-intro"><div><p class="cb-kicker">INTERACTIVE SIMULATION</p><h1>Try the recycling workflow</h1><p>Practice creating, funding and releasing an escrow with sample data.</p></div><div class="cb-lot"><label for="lot">Battery lot</label><input id="lot" type="text" value="CB-2026-001" maxlength="32" pattern="[A-Z0-9-]{1,32}"><button id="reset" class="secondary">New demo batch</button></div></div>
+    <div class="cb-summary"><div><small>Escrow commitment</small><strong>10.00 <span>USDC</span></strong><p>Simulated amount</p></div><div><small>Current status</small><strong class="cb-status" id="status">Draft</strong><p id="status-info">No escrow has been created.</p></div><div><small>Milestone</small><strong id="milestone">0 / 1</strong><p>Recycling evidence</p></div></div>
+    <div class="cb-content">
+      <section class="cb-card"><div class="cb-card-head"><h2>Order workflow</h2><span class="cb-badge" id="batch">CB-2026-001</span></div><ol id="steps" class="cb-steps"></ol>
+        <form id="action-form"><label for="role">Act as role</label><select id="role"><option value="ADMIN">Administrator</option><option value="COMPANY">Company / sponsor</option><option value="PLANT">Recycling plant</option><option value="DISPUTE_RESOLVER">Dispute resolver</option></select><div id="reference-field" hidden><label for="evidence-date">Recycling date</label><input type="date" id="evidence-date"><label for="reference">Evidence description (sample data)</label><textarea id="reference" maxlength="500" placeholder="Sample certificate or delivery record and completed service"></textarea></div><button type="submit" id="action">Simulate creation</button></form><p class="cb-msg" id="msg" role="status" aria-live="polite"></p>
+      </section>
+      <section class="cb-card"><h2>Escrow terms</h2><dl class="cb-terms"><dt>Network</dt><dd>Stellar Testnet</dd><dt>Asset</dt><dd>Test USDC</dd><dt>Gross amount</dt><dd>10 USDC</dd><dt>Approval quorum</dt><dd>1 / 1</dd><dt>Company</dt><dd>Fund, approve, release</dd><dt>Plant</dt><dd>Evidence, receive</dd><dt>Admin</dt><dd>Deploy</dd><dt>Dispute resolver</dt><dd>Separate role</dd></dl><div class="cb-note"><strong>Simulation</strong><p>All actions in this view use local sample state. The Testnet run shows the verified receipts.</p></div></section>
+    </div>
+    <section class="cb-card" id="evidence"><h2>Evidence commitment</h2><p>SHA-256 binds the lot, recycling date and description to an order.</p><div id="evidence-output" class="cb-note">No evidence has been submitted.</div></section>
+    <section class="cb-card" id="activity"><h2>Activity</h2><div id="history"><p>No simulated operations yet.</p></div></section>
+  </section>
+  <section class="cb-card cb-oracle" aria-labelledby="oracle-title">
+    <div class="cb-card-head"><div><h2 id="oracle-title">Reflector market reference</h2><p class="cb-muted">External USDC/USD reference for the nominal service amount.</p></div><button id="refresh-quote" type="button" class="secondary">Refresh quote</button></div>
+    <div id="oracle-output" role="status" aria-live="polite">Reading Reflector Testnet…</div>
+    <p><a href="https://stellar.expert/explorer/testnet/contract/CCYOZJCOPG34LLQQ7N24YXBM7LL62R7ONMZ3G6WZAAYPB5OYKOMJRN63" target="_blank" rel="noopener">Reflector Pulse contract ↗</a> · SEP-40 read-only reference.</p>
+  </section>
+  <footer><span>CellBridge × Byetery · Build Your Bridge 2026</span><a href="https://github.com/chrlstl4n2307-ai/cellbridge-byetery" target="_blank" rel="noopener">Source &amp; reproducibility ↗</a></footer>
+</main>
 <script type="module" src="/app.js"></script>
-</body></html>
+<script type="module" src="/live.js"></script>
+</body>
+</html>

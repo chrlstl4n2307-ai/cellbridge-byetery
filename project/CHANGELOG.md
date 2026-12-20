@@ -2,13 +2,15 @@
 
 ## 2026-12-20
 
-- Restored 21 checksum-verified source files from the original portable checkpoint and reproduced seven tests and the four-transition HTTP simulation.
-- Verified four H0 role accounts, Circle USDC trustlines, 20 USDC company balance and three historical preparatory transactions on Stellar Testnet.
-- Retrieved the deployed Trustless Work V2 Single Release Swagger and implemented exact deploy validation, unsigned XDR inspection, role, asset, amount and RPC checks.
-- Recorded the provider credential rejection. Corroborated the active V2 factory through the public Viewer sample deployment and prepared a direct unsigned XDR, with a matching Testnet simulation. The owner chose the API route and the direct candidate was archived locally.
-- Accepted the corrected API credential and verified the authenticated V2 API envelope with the updated on-chain factory, WASM and ABI. Manual signing pending.
-- Integrated and confirmed Reflector Pulse USDC/USD price reads on Stellar Testnet, including quote source, timestamp and nominal service value.
-- Expanded the local evidence commitment to battery lot, recycling date and description, with a reproducible SHA-256 digest.
-- Added architecture, pitch and video recording script; the on-chain escrow receipts remain pending.
+- Restored 21 checksum-verified source files from the portable checkpoint, reproduced seven tests and the four-transition HTTP simulation; published all code individually.
+- Rechecked pre-event H0 accounts and receipts on Testnet with read-only Horizon queries.
+- Retrieved deployed Trustless Work V2 Single Release Swagger; validated DTOs, pinned Stellar SDK 17.5.0 and implemented unsigned XDR inspection.
+- Diagnosed HTTP 401 credential rejection, verified a direct V2 factory fallback with no submission, then archived it when the owner chose the official API. A corrected API key passed authentication; the current V2 factory and approved WASM were independently confirmed.
+- 14:52 UTC: H1 deployment manually signed by Varial 5; confirmed at ledger 6350933.
+- 18:41 UTC: H2 funding signed by Varial 3; confirmed at ledger 6353685; escrow held 10 USDC.
+- 18:46 UTC: H3 evidence signed by Varial 4; ledger 6353752 recorded the exact sample SHA-256 commitment.
+- 18:51 UTC: H3 atomic approval and release signed by Varial 3; ledger 6353806, exact payout 9.97 USDC + 0.03 USDC provider fee; zero platform fee and escrow balance.
+- H4: integrated Reflector Pulse SEP-40 read-only Testnet market reference, with timestamp and staleness feedback.
+- H5: delivered live receipt and current-state evaluation dashboard, responsive English UI, isolated interactive simulation, architecture, handoff, receipt history, pitch and 90-second script. Verified 15 tests, HTTP real status/quote and end-to-end simulation, and browser responsive/mobile behavior.
 
-The earlier Byetery assets were copied with their original provenance and the H0 preparatory receipts date from 2026-12-06.
+All four new escrow transactions are confirmed. The original Byetery assets retain their source provenance, and the original H0 preparation dated 2026-12-06.

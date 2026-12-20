@@ -36,7 +36,7 @@ async function get(path, fetcher) {
   return response.json();
 }
 
-export async function checkWallets(env, fetcher = fetch) {
+export async function checkWallets(env, fetcher = fetch, {requireFunding=true}={}) {
   const roles = roleAddresses(env);
   if (new Asset('USDC', ISSUER).contractId(Networks.TESTNET) !== SAC) {
     throw new Error('Circle USDC issuer and Testnet SAC do not match');
@@ -60,7 +60,7 @@ export async function checkWallets(env, fetcher = fetch) {
     const usdc = account.balances.find(b => b.asset_code === 'USDC' && b.asset_issuer === ISSUER);
     if (role === 'company' || role === 'plant') {
       if (!usdc?.is_authorized) throw new Error('Missing authorized Circle USDC trustline for ' + role);
-      if (role === 'company' && stroops(usdc.balance) - stroops(usdc.selling_liabilities) < 100_000_000n) {
+      if (requireFunding && role === 'company' && stroops(usdc.balance) - stroops(usdc.selling_liabilities) < 100_000_000n) {
         throw new Error('Company has less than 10 spendable Testnet USDC');
       }
       if (role === 'plant' && stroops(usdc.limit) - stroops(usdc.balance) - stroops(usdc.buying_liabilities) < 100_000_000n) {

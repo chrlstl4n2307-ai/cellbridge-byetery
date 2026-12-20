@@ -160,7 +160,7 @@ async function prepareAttest(contractId,input,env,server) {
   const evidence=evidenceCommitment({...manifest,orderId:contractId});
   const evidenceReference='sha256:'+evidence.sha256;
   const [wallets,network,escrow,balance]=await Promise.all([
-    checkWallets(env),server.getNetwork(),loadEscrow(server,contractId),sacBalance(server,contractId,company),
+    checkWallets(env,fetch,{requireFunding:false}),server.getNetwork(),loadEscrow(server,contractId),sacBalance(server,contractId,company),
   ]);
   check(network.passphrase===Networks.TESTNET,'RPC network mismatch');
   assertInitialEscrow(escrow.value,payload);
@@ -185,15 +185,15 @@ async function prepareAttest(contractId,input,env,server) {
     simulatedLedger:simulation.latestLedger,walletPreflightLedger:wallets.ledger},null,2));
 }
 
-async function prepareRelease(contractId,env,server) {
+async function prepareRelease(contractId,input,env,server) {
   const roles=roleAddresses(env);
   const {company,plant}=roles;
   const payload=validateDeploy(JSON.parse(await readFile('deploy.local.json','utf8')),env);
-  const evidence=JSON.parse(await readFile('docs/DEMO-EVIDENCE.json','utf8'));
-  const commitment=evidenceCommitment(evidence.manifest);
-  check(evidence.sha256===commitment.sha256&&commitment.manifest.orderId===contractId,'Evidence manifest mismatch');
+  const evidence=JSON.parse(await readFile(input,'utf8'));
+  const commitment=evidenceCommitment({...(evidence.manifest??evidence),orderId:contractId});
+  if(evidence.manifest)check(evidence.sha256===commitment.sha256&&evidence.manifest.orderId===contractId,'Evidence manifest mismatch');
   const [wallets,network,escrow,balance]=await Promise.all([
-    checkWallets(env),server.getNetwork(),loadEscrow(server,contractId),sacBalance(server,contractId,company),
+    checkWallets(env,fetch,{requireFunding:false}),server.getNetwork(),loadEscrow(server,contractId),sacBalance(server,contractId,company),
   ]);
   check(network.passphrase===Networks.TESTNET,'RPC network mismatch');
   const milestone=escrow.value.milestones[0];
@@ -229,7 +229,8 @@ async function main() {
   const server=new rpc.Server(RPC,{timeout:20_000});
   if(action==='fund'&&id&&input==='--confirm-testnet-unsigned-only') await prepareFund(id,process.env,server);
   else if(action==='attest'&&id&&input&&confirm==='--confirm-testnet-unsigned-only') await prepareAttest(id,input,process.env,server);
-  else if(action==='release'&&id&&input==='--confirm-testnet-unsigned-only') await prepareRelease(id,process.env,server);
-  else throw new Error('Usage: npm run escrow:fund|escrow:release -- CONTRACT_ID --confirm-testnet-unsigned-only or escrow:attest -- CONTRACT_ID EVIDENCE_JSON --confirm-testnet-unsigned-only');
+  else if(action==='release'&&id&&input==='--confirm-testnet-unsigned-only') await prepareRelease(id,'docs/DEMO-EVIDENCE.json',process.env,server);
+  else if(action==='release'&&id&&input&&confirm==='--confirm-testnet-unsigned-only') await prepareRelease(id,input,process.env,server);
+  else throw new Error('Usage: npm run escrow:fund -- CONTRACT_ID --confirm-testnet-unsigned-only or escrow:attest|escrow:release -- CONTRACT_ID EVIDENCE_JSON --confirm-testnet-unsigned-only');
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href)main().catch(error=>{console.error(error.message);process.exitCode=1;});

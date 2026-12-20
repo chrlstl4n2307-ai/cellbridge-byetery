@@ -1,0 +1,87 @@
+{
+  "network": "Stellar Testnet",
+  "protocol": "Trustless Work V2 · Single Release",
+  "campaign": "Battery circularity campaign",
+  "lot": "CB-2026-001",
+  "contractId": "CDIENBHGN7NXVQ3E72EAYN2NZHL6LYEKD4I6JLPFX6QJBOBPH7VDOUJM",
+  "asset": "USDC",
+  "assetContract": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+  "gross": "10.0000000",
+  "receiverAmount": "9.9700000",
+  "protocolFee": "0.0300000",
+  "platformFee": "0.0000000",
+  "escrowBalance": "0.0000000",
+  "status": "RELEASED",
+  "approvalCount": 1,
+  "approvalTarget": 1,
+  "observedAt": "2026-12-20T18:51:26Z",
+  "roles": [
+    {
+      "name": "Company",
+      "wallet": "Varial 3",
+      "address": "GDB6KFQ6WPP6Y72GACEMBOBQLJMCPGFSPLHQSNKLFGT2COBXZ3HIVP7R",
+      "permissions": "Fund, approve, release, platform"
+    },
+    {
+      "name": "Recycling plant",
+      "wallet": "Varial 4",
+      "address": "GBME5FOBWGGD3VL65O3CZ55E34T4MDDEE63YAOEFPW34GNE3VF57WTKU",
+      "permissions": "Submit evidence, receive payment"
+    },
+    {
+      "name": "Administrator",
+      "wallet": "Varial 5",
+      "address": "GA7IITVL5ERR7YZFI4WUJ4A4UZIEYQD2222UCOOADJEF66TD56OCY5GT",
+      "permissions": "Deploy, manage escrow"
+    },
+    {
+      "name": "Dispute resolver",
+      "wallet": "Varial 6",
+      "address": "GD7FBRPVPF5MI532OQAMW2PP2RVQ45CJKQJUJXPHMYFH4GN4564R2L6Z",
+      "permissions": "Resolve disputes"
+    }
+  ],
+  "evidence": {
+    "date": "2026-12-20",
+    "description": "Testnet demonstration attestation for a sample battery recycling service. This sample record does not certify any physical recycling activity.",
+    "sha256": "65b273d9eb6eeb677c5c44a410e28934b54b55dfa80bb6664136ff3eb07221d8"
+  },
+  "transactions": [
+    {
+      "step": "Created",
+      "role": "Administrator · Varial 5",
+      "function": "tw_new_single_release_escrow",
+      "hash": "eb93360146875f071cf8b5026b93a89e6c4f6c41d4dd957e389d2d3059d3db6d",
+      "ledger": 6350933,
+      "at": "2026-12-20T14:52:01Z",
+      "feeStroops": 1199673
+    },
+    {
+      "step": "Funded",
+      "role": "Company · Varial 3",
+      "function": "fund_escrow",
+      "hash": "68bbc92d044e69a92e86c953a52fcffd6b38f506bc037cc5f3e2d6b6c379068f",
+      "ledger": 6353685,
+      "at": "2026-12-20T18:41:21Z",
+      "feeStroops": 830523
+    },
+    {
+      "step": "Evidence recorded",
+      "role": "Recycling plant · Varial 4",
+      "function": "change_milestone_status",
+      "hash": "1461aeb484caa6082b5dcc842e1a50b4f22da4cdfdfde58296a6b1470bf46cc3",
+      "ledger": 6353752,
+      "at": "2026-12-20T18:46:56Z",
+      "feeStroops": 62392
+    },
+    {
+      "step": "Approved & released",
+      "role": "Company · Varial 3",
+      "function": "approve_and_release_milestones",
+      "hash": "5bfbd52858b954a3d6b92cb5159a1602c635a938aca3440073cf9729bf71ad1d",
+      "ledger": 6353806,
+      "at": "2026-12-20T18:51:26Z",
+      "feeStroops": 46668
+    }
+  ]
+}
