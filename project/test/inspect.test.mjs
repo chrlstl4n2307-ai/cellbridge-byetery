@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Account, Address, Networks, Operation, StrKey, TransactionBuilder, nativeToScVal, xdr } from '@stellar/stellar-sdk';
 import { buildDeploy } from '../tools/tw.mjs';
-import { deriveEscrowId, FACTORY, inspectDeploy, simulateDeploy } from '../tools/inspect.mjs';
+import { deriveEscrowId, FACTORY, APPROVED_WASM, inspectDeploy, simulateDeploy } from '../tools/inspect.mjs';
 
 const account = n => StrKey.encodeEd25519PublicKey(Buffer.alloc(32,n));
 const env = { COMPANY_ADDRESS:account(1), PLANT_ADDRESS:account(2), ADMIN_ADDRESS:account(3), DISPUTE_RESOLVER_ADDRESS:account(4) };
@@ -26,7 +26,7 @@ function fixture({amount=100_000_000n, extraAuth=false, network=Networks.TESTNET
       approvals:{target:val(1,'u32'),approval_count:val(0,'u32'),approved_by:[]}}],
   });
   const salt=Buffer.alloc(32,5);
-  const wasm=Buffer.alloc(32,6);
+  const wasm=Buffer.from(APPROVED_WASM,'hex');
   const call=new xdr.InvokeContractArgs({
     contractAddress:addr(FACTORY).toScAddress(), functionName:'tw_new_single_release_escrow',
     args:[addr(payload.signer).toScVal(),nativeToScVal(wasm),nativeToScVal(salt),

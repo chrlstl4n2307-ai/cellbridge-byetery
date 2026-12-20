@@ -20,7 +20,7 @@ The current Swagger also confirms `POST /fund` with `contractId`, `signer`, nume
 2. Run `npm run escrow:preflight`. It checks all four Testnet accounts, reserve-adjusted XLM, authorized USDC trustlines, company spendable 10 USDC and plant receiving capacity. Circle's issuer derives the pinned SAC on Testnet.
 3. Run `npm run escrow:payload -- CB-2026-001` to create ignored `deploy.local.json`. Review the campaign and roles. It refuses to overwrite an existing file.
 4. Run `npm run escrow:prepare -- deploy.local.json --confirm-testnet-unsigned-only`. It repeats H0 and calls the deploy builder. It stores the response in ignored `.local/unsigned-deploy.json` before inspection. On an uncertain response, the marker prevents accidental duplicate preparation.
-5. The adapter checks normal unsigned XDR, Testnet-specific hash, sole source and operation, factory, proposed ID derivation, WASM hash, constructor, escrow properties in on-chain units and authorization tree. It simulates on Stellar Testnet RPC in recording mode and compares authorizations and initialization state.
+5. The adapter checks normal unsigned XDR, Testnet-specific hash, sole source and operation, factory, proposed ID derivation, WASM hash, constructor, escrow properties in on-chain units and authorization tree. It simulates the prepared envelope on Stellar Testnet RPC in enforcing mode and compares authorizations and initialization state. The direct builder records authorizations during RPC preparation.
 6. If inspection stops, preserve the local response and investigate before signing. If it passes, review again in Stellar Lab Testnet and obtain the owner's manual Varial 5 signature and explicit submission authorization. After submission verify the successful transaction and actual contract state.
 
 Run `npm run escrow:inspect` to repeat checks for an existing unsigned envelope. Initiate any new preparation after resolving the previous local attempt. An unsigned XDR can expire, so recheck the live state.
@@ -32,8 +32,24 @@ Run `npm run escrow:inspect` to repeat checks for an existing unsigned envelope.
 - [Stellar transaction simulation](https://developers.stellar.org/docs/learn/fundamentals/contract-development/contract-interactions/transaction-simulation) (located through Stellar Raven).
 - [Circle USDC issuer list](https://developers.circle.com/stablecoins/usdc-contract-addresses)
 
-The fixture tests exercise the public contract method structure. The first live XDR still requires inspection. The factory identifier is pinned from the provider's public V2 Testnet branch; a differing factory must be corroborated before signing.
+The provider repository contained an older inactive Testnet ID. The active factory and WASM were independently corroborated as described below.
 
 ### Live provider attempt (2026-12-20 14:30 UTC)
 
 The repeated H0 preflight passed at ledger 6350673. The first unsigned deploy request returned HTTP 401. A separate read-only provider request confirmed `AUTH_INVALID_CREDENTIAL`. No unsigned envelope was returned. The owner is correcting the V2 Beta credential locally. The adapter now records definitive 401/403 authorization rejections in ignored `.local/` archives, allowing a corrected key to be retried without overwriting previous evidence. Ambiguous failures still retain the preparation marker.
+
+## Direct V2 factory fallback
+
+The provider's [Viewer example source](https://github.com/Trustless-Work/escrow-viewer/blob/main/src/lib/escrow-constants.ts) names a Testnet V2 single-release example, `CC2GJZ542YODRMWBM3IHDDIFSEYXK47A7X5Z35YDNJKYBKTUVMJNEP37`. Its successful historical [deployment transaction](https://stellar.expert/explorer/testnet/tx/d2216c96f65e2f9d7fd44ff41820247c57d03b5d9f4fc2fd49c994ae1683fb39) calls `tw_new_single_release_escrow` on `CCHE5NOCJGOHHVAI753UPH5XZXKBXYYVIFN74KH4E7K7YA7443H6HGCK`. RPC confirmed this live factory instance and its ApprovedWasmHash as `bc85dd1f2c66babe97eb30a36e12896d572351dc16edea69a85b8f9962f2aae7`. The factory WASM hash matches. The example is provider-owned historical evidence.
+
+If the API credential is rejected, use `npm run escrow:prepare-direct -- deploy.local.json --confirm-testnet-unsigned-only` after resolving any existing local preparation. This builds the same V2 invocation and escrow struct using the Stellar SDK. RPC prepares it without signing or sending, and the regular inspector validates the exact prepared envelope. API-side indexing has not been verified.
+
+## CellBridge prepared envelope — 2026-12-20 14:37 UTC
+
+The direct unsigned envelope passed XDR inspection and enforcing-mode RPC simulation at ledger 6350765. Sole source and authorizer: Varial 5. Factory deploy plus one initialize child; no other authorization. 10 gross test USDC, one pending milestone, approval target one, platform fee zero; all roles and Circle SAC matched. Maximum fee 1380085 stroops (0.1380085 test XLM); simulated resource fee 1379972 stroops. Expiration 2026-12-20 14:52:33 UTC.
+
+Pending identifiers (no deployment receipt):
+- Proposed contract: `CBAFISN6EMAT5CZCB22OMQ4UHXNXC5HVZMPGCZLVGUW6NISTULXEKJTJ`.
+- Unsigned Testnet hash: `44933008cbcaaca3c8447e19ddcc5eac8b5482f85efd1183fcf87c35179f2a71`.
+
+Owner chooses the direct envelope or a new API-generated envelope. Use only one after inspection. The unsigned XDR is held in ignored local files and expires. No project escrow transaction has been submitted or confirmed.

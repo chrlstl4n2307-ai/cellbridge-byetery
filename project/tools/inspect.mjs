@@ -4,8 +4,10 @@ import {
 } from '@stellar/stellar-sdk';
 import { RPC } from './preflight.mjs';
 
-// Public Testnet factory in the provider's single-release-develop-v2 branch.
-export const FACTORY = 'CBMEZ3FEJISOCYOTRXJAPUZEPH4IL43P6VQ4FQOZSIQEFL5HJH3WDYHQ';
+// Confirmed factory from the provider Viewer example deployment d2216c96…,
+// independently checked against the live Testnet factory instance and approved WASM.
+export const FACTORY = 'CCHE5NOCJGOHHVAI753UPH5XZXKBXYYVIFN74KH4E7K7YA7443H6HGCK';
+export const APPROVED_WASM = 'bc85dd1f2c66babe97eb30a36e12896d572351dc16edea69a85b8f9962f2aae7';
 const DEPLOY = 'tw_new_single_release_escrow';
 const INIT = 'initialize_escrow';
 
@@ -75,6 +77,10 @@ function decode(result,payload) {
   const tx = TransactionBuilder.fromXDR(result.unsignedXdr, Networks.TESTNET);
   check(tx instanceof Transaction && tx.signatures.length === 0, 'expected unsigned normal envelope');
   check(tx.source === payload.signer && tx.operations.length === 1, 'unexpected source or operation count');
+  const now = Math.floor(Date.now()/1000);
+  const minTime = Number(tx.timeBounds?.minTime??0);
+  const maxTime = Number(tx.timeBounds?.maxTime??0);
+  check(minTime<=now && (maxTime===0 || maxTime>now), 'transaction time bounds do not permit execution now');
   check(hex(tx.hash()) === result.txHash.toLowerCase(), 'Testnet transaction hash mismatch');
   const op = tx.operations[0];
   check((!op.source || op.source === tx.source) && op.type === 'invokeHostFunction' &&
@@ -87,6 +93,7 @@ function decode(result,payload) {
   check(signer === payload.signer && wasmHash instanceof Uint8Array && wasmHash.length === 32 &&
     salt instanceof Uint8Array && salt.length === 32 && method === INIT,
     'unexpected deploy arguments');
+  check(hex(wasmHash) === APPROVED_WASM, 'unexpected WASM hash; corroborate the provider upgrade first');
   check(Array.isArray(initArgs) && initArgs.length === 1, 'unexpected initialization argument count');
   expectedEscrow(initArgs[0],payload);
   check(Array.isArray(constructorArgs) && constructorArgs.length === 2 &&
@@ -105,7 +112,9 @@ export function inspectDeploy(result,payload) {
   return { status: 'UNSIGNED_XDR_INSPECTED', network: Networks.TESTNET, source: tx.source,
     txHash: hex(tx.hash()), proposedContractId: proposedId, factory: FACTORY,
     wasmHash: hex(wasmHash), initializationAuthority: constructorArgs[0],
-    feeStroops: tx.fee, roles: payload.roles, amount: payload.amount, platformFee: payload.platformFee,
+    feeStroops: tx.fee, expiresAt: Number(tx.timeBounds?.maxTime)>0
+      ? new Date(Number(tx.timeBounds.maxTime)*1000).toISOString() : null,
+    roles: payload.roles, amount: payload.amount, platformFee: payload.platformFee,
     asset: payload.trustline.contractId, milestones: payload.milestones, authorizations };
 }
 
@@ -113,9 +122,12 @@ export async function simulateDeploy(result,payload,server = new rpc.Server(RPC,
   const {tx,call,initArg,proposedId,authorizations} = decode(result,payload);
   const network = await server.getNetwork();
   check(network.passphrase === Networks.TESTNET, 'RPC network mismatch');
-  const simulation = await server.simulateTransaction(tx, undefined, 'record');
+  // Prepared envelopes already have an authorization footprint. Enforcing mode
+  // checks the precise authorized invocation rather than re-preparing the envelope.
+  const simulation = await server.simulateTransaction(tx, undefined, 'enforce');
   check(rpc.Api.isSimulationSuccess(simulation) && !rpc.Api.isSimulationRestore(simulation) && simulation.result,
     'RPC simulation failed or requires restoration');
+  check(BigInt(tx.fee) >= BigInt(simulation.minResourceFee), 'prepared fee is below the simulated resource fee');
   const simulatedAuth = inspectAuth(simulation.result.auth,tx,call,initArg,proposedId);
   check(isDeepStrictEqual(simulatedAuth,authorizations), 'RPC simulation records different authorizations');
   const returned = scValToNative(simulation.result.retval);

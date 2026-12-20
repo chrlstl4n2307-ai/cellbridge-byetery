@@ -7,6 +7,7 @@ import { StrKey } from '@stellar/stellar-sdk';
 import { SAC } from '../src/escrow.mjs';
 import { checkWallets, roleAddresses } from './preflight.mjs';
 import { inspectDeploy, simulateDeploy } from './inspect.mjs';
+import { directDeploy } from './direct.mjs';
 
 export const BASE = 'https://beta.api.trustlesswork.com/escrow/single-release/v2';
 const contract = v => typeof v==='string' && StrKey.isValidContract(v);
@@ -80,11 +81,11 @@ export async function readEscrow(id,env,fetcher=fetch){
 }
 async function main(){
   const [cmd,input,confirmation]=process.argv.slice(2);
-  if(cmd==='prepare'){
+  if(cmd==='prepare'||cmd==='prepare-direct'){
     if(!input || confirmation!=='--confirm-testnet-unsigned-only') throw new Error('Usage: npm run escrow:prepare -- deploy.local.json --confirm-testnet-unsigned-only');
     const payload=JSON.parse(await readFile(input,'utf8'));
     validateDeploy(payload,process.env);
-    if (!process.env.TRUSTLESS_WORK_API_KEY) throw new Error('Set TRUSTLESS_WORK_API_KEY in local .env');
+    if (cmd==='prepare'&&!process.env.TRUSTLESS_WORK_API_KEY) throw new Error('Set TRUSTLESS_WORK_API_KEY in local .env');
     console.log(JSON.stringify(await checkWallets(process.env),null,2));
     const target=resolve('.local/unsigned-deploy.json');
     await mkdir(dirname(target),{recursive:true});
@@ -92,7 +93,7 @@ async function main(){
     let result, failure;
     try {
       await marker.writeFile(JSON.stringify({mode:'BUILD_ATTEMPT_STARTED',note:'If uncertain, inspect provider before retrying.'}));
-      result=await unsignedDeploy(payload,process.env);
+      result=cmd==='prepare-direct' ? await directDeploy(payload) : await unsignedDeploy(payload,process.env);
       await marker.truncate(0);
       await marker.write(JSON.stringify(result,null,2),0,'utf8');
     } catch(error) {

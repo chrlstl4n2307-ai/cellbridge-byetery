@@ -22,7 +22,7 @@ Open http://127.0.0.1:3100. Complete four simulated actions using the admin, com
 
 The Testnet-only CLI builds and inspects an unsigned Trustless Work V2 Single Release deployment. Configure local `.env` with the role public addresses and provider API key. Run the steps in [H1 preflight](docs/H1-LIVE-PREFLIGHT.md).
 
-H0 public accounts, balances and historical trustlines were verified on December 20, 2026. V2 deploy request and response schemas were confirmed using live Swagger. Automated inspection tests reproduce synthetic envelopes. The first live deployment remains pending. **New escrow transactions confirmed: 0/4.**
+H0 public accounts, balances and historical trustlines were verified on December 20, 2026. V2 deploy request and response schemas were confirmed using live Swagger. Automated inspection tests reproduce synthetic envelopes. A direct V2 factory unsigned XDR was prepared, inspected and simulated on Testnet. Owner signature and confirmed deployment remain pending. **New escrow transactions confirmed: 0/4.**
 
 The interface also shows a live Reflector SEP-40 price reference for the nominal service value. See [H4 quote evidence](docs/H4-REFLECTOR.md).
 
