@@ -23,8 +23,8 @@ Individual, actively maintained sources live in [project/](project/). The origin
 ## Live Testnet status — December 20, 2026
 
 - H0: four public role wallets and both Circle USDC trustlines verified on Horizon. Company holds 20 test USDC.
-- H1: live Swagger verified, unsigned adapter and XDR inspection tested with synthetic fixtures. API-generated V2 unsigned XDR and Testnet simulation verified; owner signature and confirmed deployment pending.
-- **New on-chain escrow transactions confirmed: 0/4.**
+- H1: live Swagger verified, unsigned adapter and XDR inspection tested with synthetic fixtures. V2 single-release escrow deployed and independently confirmed on Testnet. See [H1 receipt](project/docs/H1-DEPLOYMENT.md).
+- **New on-chain escrow transactions confirmed: 1/4.**
 - H4: Reflector Pulse USDC/USD live read-only quote integrated and verified on Testnet. See [quote evidence](project/docs/H4-REFLECTOR.md).
 - H2 funding, H3 on-chain evidence and release, and H5 final delivery pending.
 
