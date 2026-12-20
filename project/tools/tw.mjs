@@ -1,27 +1,50 @@
 // H1 testnet unsigned-build adapter. Never signs or submits a transaction.
-// The request JSON MUST be copied from the current V2 Single Release Swagger schema.
+// Request and response shapes verified against the live Swagger on 2026-12-20.
 import { readFile, mkdir, open } from 'node:fs/promises';
 import { resolve, dirname } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { StrKey } from '@stellar/stellar-sdk';
 import { SAC } from '../src/escrow.mjs';
+import { checkWallets, roleAddresses } from './preflight.mjs';
+import { inspectDeploy, simulateDeploy } from './inspect.mjs';
 
 export const BASE = 'https://beta.api.trustlesswork.com/escrow/single-release/v2';
-const account = v => typeof v==='string' && /^G[A-Z2-7]{55}$/.test(v);
-const contract = v => typeof v==='string' && /^C[A-Z2-7]{55}$/.test(v);
+const contract = v => typeof v==='string' && StrKey.isValidContract(v);
 const only = (value, address) => Array.isArray(value) && value.length===1 && value[0]===address;
-const amount10 = value => value===10 || (typeof value==='string' && /^10(?:\.0{1,7})?$/.test(value));
+const text = v => typeof v === 'string' && v.trim().length > 0;
+const known = (obj, keys) => obj && typeof obj === 'object' &&
+  !Array.isArray(obj) && Object.keys(obj).every(k => keys.includes(k));
+
+export function buildDeploy(env, engagementId = 'CB-2026-001') {
+  const { company, plant, admin, disputeResolver } = roleAddresses(env);
+  return validateDeploy({
+    signer: admin, engagementId, title: 'Battery recycling service',
+    description: 'CellBridge circular battery campaign — recycling evidence for lot ' + engagementId,
+    roles: { admin, receiver: plant, platform: company, approvers: [company],
+      releaseSigners: [company], serviceProviders: [plant], disputeResolvers: [disputeResolver], observers: [] },
+    amount: 10, platformFee: 0, trustline: { contractId: SAC },
+    milestones: [{ description: 'Submit recycling evidence for lot ' + engagementId,
+      status: 'pending', approvalsTarget: 1 }],
+  }, env);
+}
 
 export function validateDeploy(payload, env) {
-  const company=env.COMPANY_ADDRESS,plant=env.PLANT_ADDRESS,admin=env.ADMIN_ADDRESS,arbiter=env.DISPUTE_RESOLVER_ADDRESS;
-  if(![company,plant,admin,arbiter].every(account)||new Set([company,plant,admin,arbiter]).size!==4) throw new Error('Configure four distinct public Testnet account addresses');
-  if(!payload || typeof payload!=='object' || Array.isArray(payload)) throw new Error('Expected Swagger JSON object');
+  const {company, plant, admin, disputeResolver:arbiter} = roleAddresses(env);
+  if(!known(payload,['signer','engagementId','title','description','roles','amount','platformFee','milestones','trustline']) ||
+     ![payload.engagementId,payload.title,payload.description].every(text)) throw new Error('Expected complete V2 deploy JSON');
   const r=payload.roles;
-  if(!r || payload.signer!==admin || r.admin!==admin || r.receiver!==plant || r.platform!==company ||
+  if(!known(r,['admin','receiver','platform','approvers','releaseSigners','serviceProviders','disputeResolvers','observers']) ||
+     (r.observers !== undefined && (!Array.isArray(r.observers) || r.observers.length !== 0)) ||
+     payload.signer!==admin || r.admin!==admin || r.receiver!==plant || r.platform!==company ||
      !only(r.approvers,company)||!only(r.releaseSigners,company)||!only(r.serviceProviders,plant)||!only(r.disputeResolvers,arbiter))
     throw new Error('Deploy role mismatch. Consult current V2 Swagger before adapting fields');
-  if(!amount10(payload.amount) || ![0,'0'].includes(payload.platformFee) || payload.trustline?.contractId!==SAC)
+  if(payload.amount!==10 || payload.platformFee!==0 ||
+     !known(payload.trustline,['contractId']) || payload.trustline.contractId!==SAC)
     throw new Error('Amount, platform fee or Testnet USDC SAC mismatch');
-  if(!Array.isArray(payload.milestones)||payload.milestones.length!==1||payload.milestones[0]?.approvalsTarget!==1)
+  if(!Array.isArray(payload.milestones)||payload.milestones.length!==1||
+     !known(payload.milestones[0],['description','status','approvalsTarget']) ||
+     !text(payload.milestones[0].description) || payload.milestones[0].status!=='pending' ||
+     payload.milestones[0].approvalsTarget!==1)
     throw new Error('Require exactly one milestone and approvalsTarget = 1; verify deployed schema');
   return payload;
 }
@@ -53,6 +76,8 @@ async function main(){
     if(!input || confirmation!=='--confirm-testnet-unsigned-only') throw new Error('Usage: npm run escrow:prepare -- deploy.local.json --confirm-testnet-unsigned-only');
     const payload=JSON.parse(await readFile(input,'utf8'));
     validateDeploy(payload,process.env);
+    if (!process.env.TRUSTLESS_WORK_API_KEY) throw new Error('Set TRUSTLESS_WORK_API_KEY in local .env');
+    console.log(JSON.stringify(await checkWallets(process.env),null,2));
     const target=resolve('.local/unsigned-deploy.json');
     await mkdir(dirname(target),{recursive:true});
     const marker=await open(target,'wx',0o600);
@@ -63,8 +88,21 @@ async function main(){
       await marker.truncate(0);
       await marker.write(JSON.stringify(result,null,2),0,'utf8');
     } finally { await marker.close(); }
-    console.log(JSON.stringify({status:result.mode,txHash:result.txHash,proposedContractId:result.proposedContractId,localFile:target},null,2));
-    console.log('Inspect XDR manually in Stellar Lab Testnet. No signing or submission was performed.');
+    const inspection=inspectDeploy(result,payload);
+    const simulation=await simulateDeploy(result,payload);
+    console.log(JSON.stringify({inspection,simulation,localFile:target},null,2));
+    console.log('Inspect XDR manually in Stellar Lab Testnet before owner signature. No signing or submission was performed.');
+  }else if(cmd==='preflight'){
+    console.log(JSON.stringify(await checkWallets(process.env),null,2));
+  }else if(cmd==='payload'){
+    const payload=buildDeploy(process.env,input);
+    const file=await open('deploy.local.json','wx',0o600);
+    try { await file.writeFile(JSON.stringify(payload,null,2)); } finally { await file.close(); }
+    console.log('Created deploy.local.json. Review before preparing the XDR.');
+  }else if(cmd==='inspect'){
+    const result=JSON.parse(await readFile('.local/unsigned-deploy.json','utf8'));
+    const payload=validateDeploy(JSON.parse(await readFile(input || 'deploy.local.json','utf8')),process.env);
+    console.log(JSON.stringify({inspection:inspectDeploy(result,payload),simulation:await simulateDeploy(result,payload)},null,2));
   }else if(cmd==='read'){
     console.log(JSON.stringify(await readEscrow(input,process.env),null,2));
   }else throw new Error('Unknown command');

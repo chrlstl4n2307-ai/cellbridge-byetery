@@ -2,33 +2,29 @@
 
 **Build Your Bridge 2026 · Verified Recycling Escrow**
 
-A company locks a 10 USDC recycling service payment, a plant submits an evidence commitment, then the company approves and releases the funds. Proposed live integration: Trustless Work V2 Single Release on Stellar Testnet. Evidence is an attestation, not independent proof of physical recycling.
+A company funds a 10 USDC recycling service on Stellar Testnet, a plant submits an evidence commitment, and the company approves and releases the payment.
 
-## Restore and run the current checkpoint
+## Run the project
 
-The tested source is published in [checkpoint.mjs](checkpoint.mjs) (21 files, with per-file SHA-256 integrity checks). Node.js 24 is required. The restore command creates `project/` and refuses to overwrite modified files. There are no external dependencies for the local simulation.
+Use Node.js 24 and Git.
 
 ```sh
 git clone https://github.com/chrlstl4n2307-ai/cellbridge-byetery.git
-cd cellbridge-byetery
-node checkpoint.mjs
-cd project
+cd cellbridge-byetery/project
 npm ci
 npm test
 npm start
 ```
 
-Open http://127.0.0.1:3100. The local demo explicitly simulates four role-gated steps and shows the evidence commitment. No wallet or API key is needed.
+Open http://127.0.0.1:3100 for the interactive local simulation. No wallet or API key is needed for this mode.
 
-## Status on December 20, 2026
+Individual, actively maintained sources live in [project/](project/). The original portable snapshot remains available at [checkpoint.mjs](checkpoint.mjs).
 
-- Local demo: 7 automated tests passed and HTTP workflow smoke test passed.
-- Real V2 unsigned deploy adapter: implemented with synthetic API tests; exact deployed Swagger request schema and first real XDR still pending verification.
-- **Real escrow transactions: 0/4 verified.** No on-chain signing, sending, live deposit or release.
-- Reflector: optional; not yet implemented.
+## Live Testnet status — December 20, 2026
 
-## Continue development from another PC
+- H0: four public role wallets and both Circle USDC trustlines verified on Horizon. Company holds 20 test USDC.
+- H1: live Swagger verified, unsigned adapter and XDR inspection tested with synthetic fixtures. Live unsigned envelope and owner-signed deployment pending.
+- **New on-chain escrow transactions confirmed: 0/4.**
+- H2 funding, H3 on-chain evidence and release, H4 Reflector, and H5 final delivery pending.
 
-After restoration, read `project/AGENTS.md`, `project/docs/HANDOFF.md` and `project/docs/H1-LIVE-PREFLIGHT.md`. Commit the restored source files and future changes directly to this repository, never secrets or signed XDR. Run tests before each commit. Keep the original Byetery repo and data untouched.
-
-The project's reused domain validator and CSS originate from [Byetery public commit 1a234e460be6124ebabd87e77b7f4042a64632f4](https://github.com/chrlstl4n2307-ai/Byetery/commit/1a234e460be6124ebabd87e77b7f4042a64632f4). Prior work and new hackathon work are distinguished in `project/docs/PROVENANCE.md`. The checkpoint was created on December 20, 2026. All real funds, Mainnet and historical award evidence are out of scope.
+See [project README](project/README.md), [handoff](project/docs/HANDOFF.md), [H0 verification](project/docs/H0-VERIFICATION.md), [live preflight](project/docs/H1-LIVE-PREFLIGHT.md), and [provenance](project/docs/PROVENANCE.md).

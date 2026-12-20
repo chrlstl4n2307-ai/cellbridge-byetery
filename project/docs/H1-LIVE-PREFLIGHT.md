@@ -1,16 +1,35 @@
-# H1 — live integration gate
+# H1 — V2 Single Release deploy preflight
 
-**A live Trustless Work API build is NOT confirmed.** The adapter in `tools/tw.mjs` is tested with a synthetic provider response. Current Single Release V2 Swagger could not be retrieved in this workspace; the provisional request field assertions must be checked against the actual schema before use. Do not loosen role or asset checks to bypass errors.
+Verified on December 20, 2026. The deployed provider's OpenAPI is accessible at [Swagger](https://beta.api.trustlesswork.com/docs/single-release/v2) and its [initializer](https://beta.api.trustlesswork.com/docs/single-release/v2/swagger-ui-init.js).
 
-1. Recheck H0 wallet activation, Varial 3's USDC balance, and both USDC trustlines in Stellar Testnet. The original H0 records were prepared on December 6.
-2. In the Trustless Work V2 Single Release Swagger: https://beta.api.trustlesswork.com/docs/single-release/v2, open POST /escrow/single-release/v2/deploy and confirm exact request field types. Compare them with `validateDeploy`. Keep one milestone and 10 gross USDC, platform fee 0, approval target 1.
-3. Set the API key and the four public addresses in local `.env` (copy `.env.example`). Never paste the key into Git, browser frontend or chat. Save the exact Swagger JSON as `deploy.local.json` (ignored).
-4. Once checked and explicitly authorized for the Testnet unsigned build:
-   ```sh
-   npm run escrow:prepare -- deploy.local.json --confirm-testnet-unsigned-only
-   ```
-   This calls only the fixed V2 deploy builder. The response is stored in ignored `.local/unsigned-deploy.json`. It cannot overwrite an existing prepared envelope. A predicted contract ID is not evidence of deployment.
-5. Inspect the unsigned transaction in Stellar Lab XDR viewer, select Testnet, verify the source, actual Soroban invocation, authorizations, roles, one milestone, Circle USDC SAC, amount and fee. Simulate; manually sign only with the correct wallet. Do not submit before separate explicit approval. No automated sign/send code is included.
-6. Implement the remaining three V2 calls only after verifying their deployed Swagger schemas and the first on-chain deployment. Confirm the actual protocol fee and net payout; distinguish local/unsigned/confirmed states.
+## Provider request
 
-Sources: [V2 Swagger](https://beta.api.trustlesswork.com/docs/single-release/v2), [V2 introduction](https://www.trustlesswork.com/escrow-times/dev-update-trustless-work-v2), [Circle Testnet USDC](https://developers.circle.com/stablecoins/usdc-contract-addresses), [Stellar Lab](https://lab.stellar.org/).
+`POST /escrow/single-release/v2/deploy` with `x-api-key`.
+
+- Required fields: `signer`, `engagementId`, `title`, `description`, `roles`, `amount` (number), `platformFee` (number in percent), `trustline`.
+- Roles: `approvers`, `serviceProviders`, `releaseSigners`, `disputeResolvers` arrays; `platform`, `receiver`, `admin` strings. Optional `observers` defaults to empty.
+- Trustline: `contractId` selects the USDC SAC.
+- Milestones: one with `description`, `status: "pending"`, `approvalsTarget: 1`.
+- Response: `unsignedXdr`, `txHash` and deploy-specific `contractId` (predicted).
+
+The current Swagger also confirms `POST /fund` with `contractId`, `signer`, numeric `amount`; `POST /change-milestone-status` with `contractId`, `serviceProvider`, `updates: [{index, newStatus, newEvidence}]`; and `POST /approve-and-release-milestones` with `contractId`, `signer`, `milestoneIndexes`. Each returns an unsigned transaction. V2 allows combined approval/release when the signer has both roles.
+
+## Procedure
+
+1. Copy `.env.example` to ignored `.env`. Enter the four public H0 addresses and the V2 Beta API key locally. See [H0 verification](H0-VERIFICATION.md).
+2. Run `npm run escrow:preflight`. It checks all four Testnet accounts, reserve-adjusted XLM, authorized USDC trustlines, company spendable 10 USDC and plant receiving capacity. Circle's issuer derives the pinned SAC on Testnet.
+3. Run `npm run escrow:payload -- CB-2026-001` to create ignored `deploy.local.json`. Review the campaign and roles. It refuses to overwrite an existing file.
+4. Run `npm run escrow:prepare -- deploy.local.json --confirm-testnet-unsigned-only`. It repeats H0 and calls the deploy builder. It stores the response in ignored `.local/unsigned-deploy.json` before inspection. On an uncertain response, the marker prevents accidental duplicate preparation.
+5. The adapter checks normal unsigned XDR, Testnet-specific hash, sole source and operation, factory, proposed ID derivation, WASM hash, constructor, escrow properties in on-chain units and authorization tree. It simulates on Stellar Testnet RPC in recording mode and compares authorizations and initialization state.
+6. If inspection stops, preserve the local response and investigate before signing. If it passes, review again in Stellar Lab Testnet and obtain the owner's manual Varial 5 signature and explicit submission authorization. After submission verify the successful transaction and actual contract state.
+
+Run `npm run escrow:inspect` to repeat checks for an existing unsigned envelope. Initiate any new preparation after resolving the previous local attempt. An unsigned XDR can expire, so recheck the live state.
+
+## Sources
+
+- [Trustless Work V2 public Testnet announcement](https://www.trustlesswork.com/escrow-times/news-v2-testnet)
+- [V2 Testnet contract source and public factory ID](https://github.com/Trustless-Work/trustlesswork-smart-contract-stellar/tree/single-release-develop-v2)
+- [Stellar transaction simulation](https://developers.stellar.org/docs/learn/fundamentals/contract-development/contract-interactions/transaction-simulation) (located through Stellar Raven).
+- [Circle USDC issuer list](https://developers.circle.com/stablecoins/usdc-contract-addresses)
+
+The fixture tests exercise the public contract method structure. The first live XDR still requires inspection. The factory identifier is pinned from the provider's public V2 Testnet branch; a differing factory must be corroborated before signing.
