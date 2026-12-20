@@ -32,8 +32,10 @@ function render(){
   if(step)$('role').value=step.role;
   if(state.evidence){
     const hash=document.createElement('code');hash.textContent=state.evidence.sha256;
-    const p=document.createElement('p');p.textContent='Reference: '+state.evidence.manifest.reference;
-    $('evidence-output').replaceChildren(hash,p);
+    const manifest=state.evidence.manifest;
+    const p=document.createElement('p');p.textContent='Lot '+manifest.battery+' · '+(manifest.date||'Date unavailable');
+    const description=document.createElement('p');description.textContent=manifest.description||manifest.reference;
+    $('evidence-output').replaceChildren(hash,p,description);
   }else $('evidence-output').textContent='No evidence has been submitted.';
   const history=state.history.map(h=>{
     const div=document.createElement('div');div.className='cb-history-row';
@@ -44,7 +46,7 @@ function render(){
 }
 async function reset(){
   busy=true;$('action').disabled=true;$('reset').disabled=true;
-  try{state=await post('new',{battery:'CB-2026-001'});$('reference').value='';message('');}
+  try{state=await post('new',{battery:$('lot').value.trim()});$('reference').value='';$('evidence-date').value=new Date().toISOString().slice(0,10);message('');}
   catch(e){message(e.message);}
   finally{busy=false;$('reset').disabled=false;if(state)render();}
 }
@@ -71,7 +73,7 @@ $('action-form').addEventListener('submit',async e=>{
   e.preventDefault();if(!state||busy)return;
   const step=stages[state.history.length];if(!step)return;
   busy=true;$('action').disabled=true;$('reset').disabled=true;
-  try{state=await post('step',{id:state.id,revision:state.history.length,action:step.action,role:$('role').value,reference:$('reference').value});message('Simulated action completed. No transaction sent.');}
+  try{state=await post('step',{id:state.id,revision:state.history.length,action:step.action,role:$('role').value,date:$('evidence-date').value,description:$('reference').value});message('Simulated action completed. No transaction sent.');}
   catch(e){message(e.message);}
   finally{busy=false;$('reset').disabled=false;render();}
 });

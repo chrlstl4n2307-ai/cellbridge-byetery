@@ -26,4 +26,4 @@ H0 public accounts, balances and historical trustlines were verified on December
 
 The interface also shows a live Reflector SEP-40 price reference for the nominal service value. See [H4 quote evidence](docs/H4-REFLECTOR.md).
 
-See [handoff](docs/HANDOFF.md), [H0 verification](docs/H0-VERIFICATION.md), and [provenance](docs/PROVENANCE.md).
+See [architecture](docs/ARCHITECTURE.md), [pitch and video script](docs/PITCH-AND-VIDEO.md), [changelog](CHANGELOG.md), [handoff](docs/HANDOFF.md), [H0 verification](docs/H0-VERIFICATION.md), and [provenance](docs/PROVENANCE.md).
