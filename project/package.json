@@ -16,6 +16,7 @@
     "escrow:inspect": "node --env-file-if-exists=.env tools/tw.mjs inspect",
     "escrow:fund": "node --env-file-if-exists=.env tools/lifecycle.mjs fund",
     "escrow:attest": "node --env-file-if-exists=.env tools/lifecycle.mjs attest",
+    "escrow:release": "node --env-file-if-exists=.env tools/lifecycle.mjs release",
     "escrow:read": "node --env-file-if-exists=.env tools/tw.mjs read"
   },
   "dependencies": {

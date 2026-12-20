@@ -117,6 +117,41 @@ export function inspectAttest(result,{contractId,plant,evidenceReference}) {
   return {tx,authorizations,auth:{signer:plant,function:'change_milestone_status',index:0,status:'completed',evidenceReference}};
 }
 
+export function inspectRelease(result,{contractId,company,roles}) {
+  const {tx,op,call,rootAuthorization}=decodeAction(result,{contractId,signer:company,method:'approve_and_release_milestones'});
+  const [signer,protocolRecipient,indexes]=call.args.map(scValToNative);
+  check(call.args.length===3&&signer===company&&Array.isArray(indexes)&&indexes.length===1&&indexes[0]===0,
+    'Unexpected atomic release arguments');
+  check(typeof protocolRecipient==='string'&&
+    (StrKey.isValidEd25519PublicKey(protocolRecipient)||StrKey.isValidContract(protocolRecipient))&&
+    !Object.values(roles).includes(protocolRecipient)&&protocolRecipient!==contractId,'Unexpected protocol fee recipient');
+  const authorizations=entries=>rootAuthorization(entries,0);
+  authorizations(op.auth);
+  return {tx,authorizations,auth:{signer:company,function:'approve_and_release_milestones',milestoneIndexes:[0],protocolRecipient}};
+}
+
+export function paymentEvents(events) {
+  return events.filter(({inSuccessfulContractCall,event})=>inSuccessfulContractCall&&event.type.name==='contract'&&
+    event.contractId&&StrKey.encodeContract(event.contractId.value)===SAC)
+    .flatMap(({event})=>{
+      const topics=event.body.v0.topics.map(scValToNative);
+      if(topics[0]!=='transfer')return [];
+      const value=scValToNative(event.body.v0.data);
+      return [{from:topics[1],to:topics[2],amount:typeof value==='bigint'?value:value.amount}];
+    });
+}
+
+export function assertReleasePayments(transfers,{contractId,plant,protocolRecipient}) {
+  check(transfers.length===2&&transfers.every(t=>t.from===contractId),
+    'Simulation contains unexpected token transfers');
+  const plantPayment=transfers.find(t=>t.to===plant);
+  const protocolPayment=transfers.find(t=>t.to===protocolRecipient);
+  check(plantPayment?.amount===99_700_000n&&protocolPayment?.amount===300_000n,
+    'Simulation did not match 9.97 USDC payout and 0.03 USDC protocol fee');
+  return {gross:'10.0000000',receiver:plant,receiverAmount:'9.9700000',protocolRecipient,
+    protocolFee:'0.0300000',platformFee:'0.0000000'};
+}
+
 async function prepareAttest(contractId,input,env,server) {
   const {company,plant}=roleAddresses(env);
   const payload=validateDeploy(JSON.parse(await readFile('deploy.local.json','utf8')),env);
@@ -150,11 +185,51 @@ async function prepareAttest(contractId,input,env,server) {
     simulatedLedger:simulation.latestLedger,walletPreflightLedger:wallets.ledger},null,2));
 }
 
+async function prepareRelease(contractId,env,server) {
+  const roles=roleAddresses(env);
+  const {company,plant}=roles;
+  const payload=validateDeploy(JSON.parse(await readFile('deploy.local.json','utf8')),env);
+  const evidence=JSON.parse(await readFile('docs/DEMO-EVIDENCE.json','utf8'));
+  const commitment=evidenceCommitment(evidence.manifest);
+  check(evidence.sha256===commitment.sha256&&commitment.manifest.orderId===contractId,'Evidence manifest mismatch');
+  const [wallets,network,escrow,balance]=await Promise.all([
+    checkWallets(env),server.getNetwork(),loadEscrow(server,contractId),sacBalance(server,contractId,company),
+  ]);
+  check(network.passphrase===Networks.TESTNET,'RPC network mismatch');
+  const milestone=escrow.value.milestones[0];
+  check(milestone.status==='completed'&&milestone.evidence==='sha256:'+commitment.sha256&&balance===100_000_000n,
+    'Escrow must contain the exact completed evidence and 10 USDC');
+  const initial=structuredClone(escrow.value);
+  initial.milestones[0].status='pending';
+  initial.milestones[0].evidence='';
+  assertInitialEscrow(initial,payload);
+  const target='.local/unsigned-release.json';
+  await mkdir('.local',{recursive:true});
+  await writeFile(target,JSON.stringify({mode:'BUILD_ATTEMPT_STARTED'}),{flag:'wx',mode:0o600});
+  const data=await request('/approve-and-release-milestones',{key:env.TRUSTLESS_WORK_API_KEY,method:'POST',
+    payload:{contractId,signer:company,milestoneIndexes:[0]}});
+  check(typeof data.unsignedXdr==='string'&&/^[0-9a-f]{64}$/i.test(data.txHash),'Unexpected release response');
+  const result={mode:'UNSIGNED_UNVERIFIED',contractId,txHash:data.txHash,unsignedXdr:data.unsignedXdr};
+  await writeFile(target,JSON.stringify(result,null,2),{mode:0o600});
+  const {tx,auth,authorizations}=inspectRelease(result,{contractId,company,roles});
+  const simulation=await server.simulateTransaction(tx,undefined,'enforce');
+  check(rpc.Api.isSimulationSuccess(simulation)&&!rpc.Api.isSimulationRestore(simulation)&&simulation.result,
+    'Atomic release RPC simulation failed or requires restoration');
+  authorizations(simulation.result.auth);
+  check(BigInt(tx.fee)>=BigInt(simulation.minResourceFee),'Insufficient release resource fee');
+  const payments=assertReleasePayments(paymentEvents(simulation.events),{contractId,plant,protocolRecipient:auth.protocolRecipient});
+  await writeFile('.local/unsigned-release.xdr',result.unsignedXdr,{flag:'wx',mode:0o600});
+  console.log(JSON.stringify({mode:'UNSIGNED_INSPECTED',txHash:result.txHash,contractId,auth,payments,
+    feeStroops:tx.fee,expiresAt:new Date(Number(tx.timeBounds.maxTime)*1000).toISOString(),
+    simulatedLedger:simulation.latestLedger,walletPreflightLedger:wallets.ledger},null,2));
+}
+
 async function main() {
   const [action,id,input,confirm]=process.argv.slice(2);
   const server=new rpc.Server(RPC,{timeout:20_000});
   if(action==='fund'&&id&&input==='--confirm-testnet-unsigned-only') await prepareFund(id,process.env,server);
   else if(action==='attest'&&id&&input&&confirm==='--confirm-testnet-unsigned-only') await prepareAttest(id,input,process.env,server);
-  else throw new Error('Usage: npm run escrow:fund -- CONTRACT_ID --confirm-testnet-unsigned-only or escrow:attest -- CONTRACT_ID EVIDENCE_JSON --confirm-testnet-unsigned-only');
+  else if(action==='release'&&id&&input==='--confirm-testnet-unsigned-only') await prepareRelease(id,process.env,server);
+  else throw new Error('Usage: npm run escrow:fund|escrow:release -- CONTRACT_ID --confirm-testnet-unsigned-only or escrow:attest -- CONTRACT_ID EVIDENCE_JSON --confirm-testnet-unsigned-only');
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href)main().catch(error=>{console.error(error.message);process.exitCode=1;});
