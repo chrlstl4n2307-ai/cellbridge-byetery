@@ -29,7 +29,7 @@ export function deriveEscrowId(factory, salt) {
   return StrKey.encodeContract(hash(preimage.toXdr()));
 }
 
-function expectedEscrow(actual, payload) {
+export function assertInitialEscrow(actual, payload) {
   const r = payload.roles;
   const m = payload.milestones[0];
   const expected = {
@@ -95,7 +95,7 @@ function decode(result,payload) {
     'unexpected deploy arguments');
   check(hex(wasmHash) === APPROVED_WASM, 'unexpected WASM hash; corroborate the provider upgrade first');
   check(Array.isArray(initArgs) && initArgs.length === 1, 'unexpected initialization argument count');
-  expectedEscrow(initArgs[0],payload);
+  assertInitialEscrow(initArgs[0],payload);
   check(Array.isArray(constructorArgs) && constructorArgs.length === 2 &&
     [payload.signer, FACTORY].includes(constructorArgs[0]) &&
     constructorArgs[1] instanceof Uint8Array && constructorArgs[1].length === 32 &&
@@ -132,7 +132,7 @@ export async function simulateDeploy(result,payload,server = new rpc.Server(RPC,
   check(isDeepStrictEqual(simulatedAuth,authorizations), 'RPC simulation records different authorizations');
   const returned = scValToNative(simulation.result.retval);
   check(Array.isArray(returned) && returned[0] === proposedId, 'simulation returned a different contract address');
-  expectedEscrow(returned[1],payload);
+  assertInitialEscrow(returned[1],payload);
   return {status:'SIMULATION_MATCHED', network:network.passphrase, latestLedger:simulation.latestLedger,
     minimumResourceFeeStroops:simulation.minResourceFee, proposedContractId:proposedId, authorizations:simulatedAuth};
 }

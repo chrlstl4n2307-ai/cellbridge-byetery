@@ -50,7 +50,7 @@ export function validateDeploy(payload, env) {
   return payload;
 }
 
-async function request(path,{key,method='GET',payload,fetcher=fetch}) {
+export async function request(path,{key,method='GET',payload,fetcher=fetch}) {
   if(!key)throw new Error('Set TRUSTLESS_WORK_API_KEY in local .env');
   const res=await fetcher(BASE+path,{
     method,headers:{'x-api-key':key,'accept':'application/json',...(payload?{'content-type':'application/json'}:{})},
