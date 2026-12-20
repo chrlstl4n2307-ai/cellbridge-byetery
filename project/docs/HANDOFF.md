@@ -23,3 +23,5 @@ Stellar Raven confirmed the official Soroban recording-mode authorization and St
 6. H2: verify V2 fund endpoint, sign with Varial 3, confirm 10 gross USDC in escrow. H3: record lot/date/description/hash, sign milestone with Varial 4, use atomic approve/release with Varial 3, confirm net and fee. H4: optional Reflector SEP-40 read-only quote. H5: presentation UI, README, pitch and video script with verified public evidence.
 
 GitHub main holds the source. Do not commit `.env`, private keys, signed XDR or other ignored local records. The demo is in-memory; actual receipts must be independently confirmed and recorded in docs. Byetery and the InstaWards wallets are outside this repo.
+
+2026-12-20 14:30 UTC — H1 provider build returned HTTP 401; read-only probe confirmed `AUTH_INVALID_CREDENTIAL`. No unsigned envelope, signatures or escrow transactions. The local rejection was archived and a corrected V2 Beta credential is required. Previous published checkpoint: `a533acb5ecb102bbbf0ac6b687cd0cc2d167a5df`.

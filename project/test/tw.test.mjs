@@ -24,6 +24,6 @@ test('only builds unsigned deploy via fixed V2 endpoint; no submission',async()=
   const result=await unsignedDeploy(payload,env,fetcher);assert.equal(calls,1);assert.equal(result.mode,'UNSIGNED_UNVERIFIED');
 });
 test('rejects failed and malformed provider responses',async()=>{
-  await assert.rejects(unsignedDeploy(payload,env,async()=>({ok:false,status:401})),/401/);
+  await assert.rejects(unsignedDeploy(payload,env,async()=>({ok:false,status:401,json:async()=>({code:'AUTH_INVALID_CREDENTIAL'})})),/401.*AUTH_INVALID_CREDENTIAL/);
   await assert.rejects(unsignedDeploy(payload,env,async()=>({ok:true,json:async()=>({unsignedXdr:'fixture'})})),/Unexpected/);
 });

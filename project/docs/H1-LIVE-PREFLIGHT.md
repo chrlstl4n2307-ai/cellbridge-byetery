@@ -33,3 +33,7 @@ Run `npm run escrow:inspect` to repeat checks for an existing unsigned envelope.
 - [Circle USDC issuer list](https://developers.circle.com/stablecoins/usdc-contract-addresses)
 
 The fixture tests exercise the public contract method structure. The first live XDR still requires inspection. The factory identifier is pinned from the provider's public V2 Testnet branch; a differing factory must be corroborated before signing.
+
+### Live provider attempt (2026-12-20 14:30 UTC)
+
+The repeated H0 preflight passed at ledger 6350673. The first unsigned deploy request returned HTTP 401. A separate read-only provider request confirmed `AUTH_INVALID_CREDENTIAL`. No unsigned envelope was returned. The owner is correcting the V2 Beta credential locally. The adapter now records definitive 401/403 authorization rejections in ignored `.local/` archives, allowing a corrected key to be retried without overwriting previous evidence. Ambiguous failures still retain the preparation marker.

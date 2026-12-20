@@ -1,6 +1,6 @@
 // H1 testnet unsigned-build adapter. Never signs or submits a transaction.
 // Request and response shapes verified against the live Swagger on 2026-12-20.
-import { readFile, mkdir, open } from 'node:fs/promises';
+import { readFile, mkdir, open, rename } from 'node:fs/promises';
 import { resolve, dirname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { StrKey } from '@stellar/stellar-sdk';
@@ -55,7 +55,15 @@ async function request(path,{key,method='GET',payload,fetcher=fetch}) {
     method,headers:{'x-api-key':key,'accept':'application/json',...(payload?{'content-type':'application/json'}:{})},
     ...(payload?{body:JSON.stringify(payload)}:{}),redirect:'error',signal:AbortSignal.timeout(20000)
   });
-  if(!res.ok) throw new Error('Trustless Work returned HTTP '+res.status+'; diagnose locally with Swagger');
+  if(!res.ok) {
+    const problem = await res.json().catch(() => ({}));
+    const code = typeof problem.code === 'string' && /^[A-Z0-9_]{1,80}$/.test(problem.code)
+      ? problem.code : 'UNSPECIFIED';
+    const error = new Error('Trustless Work returned HTTP '+res.status+' ('+code+')');
+    error.status = res.status;
+    error.code = code;
+    throw error;
+  }
   return res.json();
 }
 
@@ -81,13 +89,27 @@ async function main(){
     const target=resolve('.local/unsigned-deploy.json');
     await mkdir(dirname(target),{recursive:true});
     const marker=await open(target,'wx',0o600);
-    let result;
+    let result, failure;
     try {
       await marker.writeFile(JSON.stringify({mode:'BUILD_ATTEMPT_STARTED',note:'If uncertain, inspect provider before retrying.'}));
       result=await unsignedDeploy(payload,process.env);
       await marker.truncate(0);
       await marker.write(JSON.stringify(result,null,2),0,'utf8');
+    } catch(error) {
+      failure=error;
+      if (error.status===401 || error.status===403) {
+        await marker.truncate(0);
+        await marker.write(JSON.stringify({mode:'AUTH_REJECTED',status:error.status,code:error.code}),0,'utf8');
+      }
     } finally { await marker.close(); }
+    if (failure) {
+      // A definitive credential rejection produced no unsigned response. Preserve the receipt
+      // locally and allow a corrected credential to be tried without overwriting evidence.
+      if (failure.status===401 || failure.status===403) {
+        await rename(target,resolve('.local/auth-rejected-'+Date.now()+'.json'));
+      }
+      throw failure;
+    }
     const inspection=inspectDeploy(result,payload);
     const simulation=await simulateDeploy(result,payload);
     console.log(JSON.stringify({inspection,simulation,localFile:target},null,2));
