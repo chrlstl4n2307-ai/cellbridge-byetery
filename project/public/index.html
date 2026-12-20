@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CellBridge × Byetery</title><link rel="stylesheet" href="/byetery.css"><link rel="stylesheet" href="/style.css"></head>
+<body>
+<header class="cb-header"><a class="cb-brand" href="/"><span class="cb-mark">CB</span><span>CellBridge <small>× Byetery</small></span></a><span class="cb-env">DEMO · SIMULATED</span></header>
+<div class="cb-layout">
+<aside class="cb-side"><div class="cb-nav"><strong>Workspace</strong><a href="#overview">Escrow overview</a><a href="#evidence">Evidence</a><a href="#activity">Activity</a></div><div class="cb-side-note">Stellar Testnet<br>Trustless Work V2 · planned live integration<br><br>No funds are moved in this demo.</div></aside>
+<main class="cb-main" id="overview">
+<div class="cb-intro"><div><p class="cb-kicker">VERIFIED RECYCLING ESCROW</p><h1>Recycle with confidence.</h1><p>Lock a recycling payment, attest the completed service, then release the funds.</p></div><button id="reset" class="secondary">New demo batch</button></div>
+<div class="cb-summary"><div><small>Escrow commitment</small><strong>10.00 <span>USDC</span></strong><p>Test amount · simulated</p></div><div><small>Current status</small><strong class="cb-status" id="status">Draft</strong><p id="status-info">No escrow has been created.</p></div><div><small>Milestone</small><strong id="milestone">0 / 1</strong><p>Recycling evidence</p></div></div>
+<div class="cb-content">
+<section class="cb-card"><div class="cb-card-head"><h2>Order workflow</h2><span class="cb-badge" id="batch">CB-2026-001</span></div><ol id="steps" class="cb-steps"></ol>
+<form id="action-form"><label for="role">Act as role</label><select id="role"><option value="ADMIN">Administrator</option><option value="COMPANY">Company / sponsor</option><option value="PLANT">Recycling plant</option><option value="DISPUTE_RESOLVER">Dispute resolver</option></select><div id="reference-field" hidden><label for="reference">Evidence reference (fictional data only)</label><textarea id="reference" maxlength="500" placeholder="Sample certificate / delivery record reference"></textarea></div><button type="submit" id="action">Simulate creation</button></form><p class="cb-msg" id="msg" role="status" aria-live="polite"></p></section>
+<section class="cb-card"><h2>Escrow terms</h2><dl class="cb-terms"><dt>Network</dt><dd>Stellar Testnet</dd><dt>Asset</dt><dd>Test USDC</dd><dt>Gross amount</dt><dd>10 USDC</dd><dt>Approval quorum</dt><dd>1 / 1</dd><dt>Company</dt><dd>Fund, approve, release</dd><dt>Plant</dt><dd>Evidence, receive</dd><dt>Admin</dt><dd>Deploy</dd><dt>Dispute resolver</dt><dd>Separate role</dd><dt>Protocol fee</dt><dd>Not verified on chain</dd></dl><div class="cb-note"><strong>Demo boundary</strong><p>All role actions are simulated. No actual escrow contract ID, transaction hash, or payment is claimed.</p></div></section>
+</div>
+<section class="cb-card" id="evidence"><h2>Evidence commitment</h2><p>SHA-256 commitment to the batch identifier and submitted reference. The commitment alone does not certify the physical recycling.</p><div id="evidence-output" class="cb-note">No evidence has been submitted.</div></section>
+<section class="cb-card" id="activity"><h2>Activity</h2><div id="history"><p>No simulated operations yet.</p></div></section>
+<footer>Build Your Bridge · <a href="https://github.com/chrlstl4n2307-ai/cellbridge-byetery">Source &amp; handoff</a></footer>
+</main></div>
+<script type="module" src="/app.js"></script>
+</body></html>

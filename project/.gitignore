@@ -1,0 +1,12 @@
+node_modules/
+.env
+.env.*
+!.env.example
+*.local.json
+*.xdr
+*.signed.json
+.local/
+dist/
+coverage/
+.DS_Store
+Thumbs.db
