@@ -53,3 +53,14 @@ Pending identifiers (no deployment receipt):
 - Unsigned Testnet hash: `44933008cbcaaca3c8447e19ddcc5eac8b5482f85efd1183fcf87c35179f2a71`.
 
 Owner chooses the direct envelope or a new API-generated envelope. Use only one after inspection. The unsigned XDR is held in ignored local files and expires. No project escrow transaction has been submitted or confirmed.
+
+## Authenticated API candidate — 2026-12-20 14:43 UTC
+
+The owner chose the official API path. The earlier direct candidate was archived locally. A new V2 API key passed the read probe (HTTP 200), and the deploy builder returned a real unsigned XDR. The API now uses factory `CD4UZWN7MRMW7B6C74F6ES4YMKTZGGN6UBRSDCA5QKNQSRZYS6EPTZEQ`, deployed December 8, 2026, with approved WASM `20acea4875ad1fa39b538e922f2561b5df7685cafe871958e87693e6d259b9c3`. RPC confirmed matching factory WASM and approved hash. Its exported specification includes the V2 single-release deploy, initialize, fund, milestone status and atomic approve/release functions with the expected types. The original public Viewer example used an earlier factory.
+
+The exact API envelope passed the inspector and RPC enforcing simulation at ledger 6350836. No additional signers or authorizations: Varial 5 source-account authorization covers the factory deploy plus initialization of the predicted contract. 10 gross test USDC, one pending milestone and approval target 1, platform fee 0, Circle SAC and four role addresses matched. Maximum fee 1380759 stroops (0.1380759 test XLM); simulated resource fee 1380646 stroops. Envelope expiry 2026-12-20 14:48:08 UTC.
+
+- Proposed contract (pending): `CDZYHR4MPYOBR3WT4ZQE3IJ3PGAIQBQCEE6MVTYB2ZOI33H26UH2J4SJ`
+- Expected transaction hash (unsigned): `12836040341131ad90b1f919b4368205fe591ef1bb34814a1fbe65ac845bc82f`
+
+Only this API-generated candidate is authorized for owner review; the earlier direct candidate has been archived. Manual Varial 5 signing and submission are pending. No escrow receipt has been confirmed yet. If this candidate expires, first verify its transaction and predicted contract are absent, archive it locally and request a fresh envelope.

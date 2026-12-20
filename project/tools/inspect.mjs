@@ -4,10 +4,10 @@ import {
 } from '@stellar/stellar-sdk';
 import { RPC } from './preflight.mjs';
 
-// Confirmed factory from the provider Viewer example deployment d2216c96…,
-// independently checked against the live Testnet factory instance and approved WASM.
-export const FACTORY = 'CCHE5NOCJGOHHVAI753UPH5XZXKBXYYVIFN74KH4E7K7YA7443H6HGCK';
-export const APPROVED_WASM = 'bc85dd1f2c66babe97eb30a36e12896d572351dc16edea69a85b8f9962f2aae7';
+// Current factory from the authenticated V2 Beta deploy response on 2026-12-20,
+// independently checked against the live Testnet instance, WASM and exported ABI.
+export const FACTORY = 'CD4UZWN7MRMW7B6C74F6ES4YMKTZGGN6UBRSDCA5QKNQSRZYS6EPTZEQ';
+export const APPROVED_WASM = '20acea4875ad1fa39b538e922f2561b5df7685cafe871958e87693e6d259b9c3';
 const DEPLOY = 'tw_new_single_release_escrow';
 const INIT = 'initialize_escrow';
 
