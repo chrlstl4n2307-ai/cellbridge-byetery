@@ -25,6 +25,7 @@ Individual, actively maintained sources live in [project/](project/). The origin
 - H0: four public role wallets and both Circle USDC trustlines verified on Horizon. Company holds 20 test USDC.
 - H1: live Swagger verified, unsigned adapter and XDR inspection tested with synthetic fixtures. Live unsigned envelope and owner-signed deployment pending.
 - **New on-chain escrow transactions confirmed: 0/4.**
-- H2 funding, H3 on-chain evidence and release, H4 Reflector, and H5 final delivery pending.
+- H4: Reflector Pulse USDC/USD live read-only quote integrated and verified on Testnet. See [quote evidence](project/docs/H4-REFLECTOR.md).
+- H2 funding, H3 on-chain evidence and release, and H5 final delivery pending.
 
 See [project README](project/README.md), [handoff](project/docs/HANDOFF.md), [H0 verification](project/docs/H0-VERIFICATION.md), [live preflight](project/docs/H1-LIVE-PREFLIGHT.md), and [provenance](project/docs/PROVENANCE.md).

@@ -48,6 +48,24 @@ async function reset(){
   catch(e){message(e.message);}
   finally{busy=false;$('reset').disabled=false;if(state)render();}
 }
+async function refreshQuote(){
+  const button=$('refresh-quote'), target=$('oracle-output');
+  button.disabled=true;
+  try{
+    const response=await fetch('/api/oracle/quote');
+    const quote=await response.json();
+    if(!response.ok) throw new Error(quote.error);
+    const value=document.createElement('strong');
+    value.textContent='1 USDC ≈ $'+Number(quote.price).toFixed(4)+' USD';
+    const service=document.createElement('p');
+    service.textContent='10 USDC service ≈ $'+Number(quote.nominalServiceUsd).toFixed(2)+' USD';
+    const source=document.createElement('small');
+    source.textContent=quote.source+' · '+(quote.stale?'Stale quote · ':'Updated ')+new Date(quote.updatedAt).toLocaleString('en-US',{timeZone:'UTC'})+' UTC';
+    target.replaceChildren(value,service,source);
+  }catch(e){target.textContent=e.message||'Reflector quote unavailable.';}
+  finally{button.disabled=false;}
+}
+$('refresh-quote').addEventListener('click',refreshQuote);
 $('reset').addEventListener('click',reset);
 $('action-form').addEventListener('submit',async e=>{
   e.preventDefault();if(!state||busy)return;
@@ -58,3 +76,4 @@ $('action-form').addEventListener('submit',async e=>{
   finally{busy=false;$('reset').disabled=false;render();}
 });
 reset();
+refreshQuote();

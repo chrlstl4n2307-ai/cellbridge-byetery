@@ -1,6 +1,7 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { newDemo, advanceDemo } from './escrow.mjs';
+import { readQuote } from './reflector.mjs';
 
 const files = new Map([
   ['/', ['index.html','text/html; charset=utf-8']],
@@ -32,6 +33,10 @@ const server = createServer(async (req,res)=>{
       res.writeHead(200,{'content-type':type,'cache-control':'no-store'});
       res.end(await readFile(new URL('../public/'+file,import.meta.url)));
       return;
+    }
+    if(req.method==='GET' && path==='/api/oracle/quote'){
+      try { return reply(res,200,await readQuote()); }
+      catch { return reply(res,503,{error:'Reflector quote unavailable. Try again later.'}); }
     }
     if(req.method==='POST' && path.startsWith('/api/demo/')){
       // Loopback-only demo; no wallet authority or persistent real records.

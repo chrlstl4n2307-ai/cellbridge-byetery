@@ -7,7 +7,7 @@ Updated 2026-12-20, America/Santiago. Original H0 preparation was on 2026-12-06.
 - Restored individual files; local simulation completed all four HTTP transitions with Node 24.16.0.
 - H0 confirmed: four active Testnet accounts; company 20 USDC; plant authorized USDC trustline; all three historical receipts checked, no preparation repeated. See [H0 verification](H0-VERIFICATION.md).
 - H1 in progress: retrieved deployed Swagger, corrected request types and required fields, pinned Stellar SDK 17.5.0, implemented account preflight, payload generator, decoded XDR and RPC simulation checks. `npm test`: 9/9, synthetic fixtures. New escrow transactions: 0/4.
-- V2 atomic approve/release schema confirmed. H2, H3, H4 and H5 pending.
+- V2 atomic approve/release schema confirmed. H2, H3 and H5 pending. H4 independently completed while H1 was blocked; see [Reflector](H4-REFLECTOR.md).
 
 ## H1 assessment (2026-12-20)
 
@@ -25,3 +25,5 @@ Stellar Raven confirmed the official Soroban recording-mode authorization and St
 GitHub main holds the source. Do not commit `.env`, private keys, signed XDR or other ignored local records. The demo is in-memory; actual receipts must be independently confirmed and recorded in docs. Byetery and the InstaWards wallets are outside this repo.
 
 2026-12-20 14:30 UTC — H1 provider build returned HTTP 401; read-only probe confirmed `AUTH_INVALID_CREDENTIAL`. No unsigned envelope, signatures or escrow transactions. The local rejection was archived and a corrected V2 Beta credential is required. Previous published checkpoint: `a533acb5ecb102bbbf0ac6b687cd0cc2d167a5df`.
+
+2026-12-20 14:32 UTC — H4 live read-only quote verified via RPC and local HTTP route: 0.99983061531962 USD per external USDC, timestamp 14:30 UTC, ledger 6350693. 11/11 automated tests passed. Previous published checkpoint: `32d74606fa889d44b28b2e7f8c56e01f957e514c`. H1 remains the immediate transaction priority.

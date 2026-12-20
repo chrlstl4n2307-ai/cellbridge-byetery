@@ -24,4 +24,6 @@ The Testnet-only CLI builds and inspects an unsigned Trustless Work V2 Single Re
 
 H0 public accounts, balances and historical trustlines were verified on December 20, 2026. V2 deploy request and response schemas were confirmed using live Swagger. Automated inspection tests reproduce synthetic envelopes. The first live deployment remains pending. **New escrow transactions confirmed: 0/4.**
 
+The interface also shows a live Reflector SEP-40 price reference for the nominal service value. See [H4 quote evidence](docs/H4-REFLECTOR.md).
+
 See [handoff](docs/HANDOFF.md), [H0 verification](docs/H0-VERIFICATION.md), and [provenance](docs/PROVENANCE.md).
