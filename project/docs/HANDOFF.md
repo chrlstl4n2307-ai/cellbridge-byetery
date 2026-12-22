@@ -34,3 +34,11 @@ Updated 2026-12-20 (America/Santiago). GitHub main is the source of truth. The m
 ## Remaining optional work
 
 Record and upload the 90-second video, submit the repository/demo links on the hackathon portal as required. Production deployment, Mainnet, physical evidence audit and custody are beyond this Testnet prototype.
+
+## Post-hackathon documentation review — 2026-12-22
+
+The original delivery is preserved at `fc5603b0e7ede171a1de4e9e5154ccd6a54c4758`. The separate `docs/readme-improvements` branch updates the public README, adds actual UI captures and records the [documentation audit](../../docs/README-AUDIT-2026-12-22.md).
+
+The clean submission checkout passed `npm ci`, `npm test` (15/15), `npm start` and the desktop/mobile browser walkthrough. Read-only Stellar RPC and Horizon queries reconfirmed 4/4 receipts, the 10 test USDC funded, the 9.97/0.03 test USDC release split, zero escrow balance and matching sample SHA-256 evidence. Reflector Pulse returned a fresh SEP-40 quote. The current dependency audit flagged an Axios advisory through the pinned SDK. No application logic or dependencies changed.
+
+Next task: review the documentation pull request before merging. The owner reports a completed 3-minute 16-second recording; the public video URL and the licensing decision are pending. Dependency remediation and further security validation require a separate scope.
