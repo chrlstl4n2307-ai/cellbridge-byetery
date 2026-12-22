@@ -6,7 +6,7 @@
 
 CellBridge connects battery-lot recycling services with programmable B2B payments. A sponsoring company commits test USDC to an escrow, a recycling plant records a cryptographic evidence commitment, and the sponsor approves the milestone and releases payment through Trustless Work on Stellar.
 
-The prototype completed an end-to-end **Stellar Testnet** run on December 20, 2026. It combines Byetery's battery-domain validation with a role-based escrow workflow and a public dashboard for inspecting the result.
+The prototype completed an end-to-end **Stellar Testnet** run on December 20, 2026. It combines Byetery's battery-domain validation with a role-based escrow workflow and a locally runnable dashboard for inspecting the public receipts.
 
 | Confirmed transactions | Funded | Plant received | Original tests |
 | :---: | :---: | :---: | :---: |
@@ -18,11 +18,11 @@ The prototype completed an end-to-end **Stellar Testnet** run on December 20, 20
 
 ## Demo
 
-**Recorded walkthrough · 3 min 16 sec.** The public video link is pending publication. The [original pitch and recording script](project/docs/PITCH-AND-VIDEO.md) describes the earlier 90-second submission plan.
+**Recorded walkthrough · 3 min 16 sec.** Public video link pending. The [original pitch and recording script](project/docs/PITCH-AND-VIDEO.md) describes the earlier 90-second submission plan.
 
 ![CellBridge Testnet dashboard displaying the four confirmed transactions, 10 USDC funded, 9.97 USDC received and zero escrow balance](docs/assets/dashboard.png)
 
-*Actual local application captured on December 22, 2026, with the on-chain status freshly verified. All images show the submitted application.*
+*Actual local application captured on December 22, 2026, with the on-chain status freshly verified. The UI images show the submitted application.*
 
 <details>
 <summary>Explore the payment, evidence, price reference and mobile view</summary>
@@ -156,7 +156,7 @@ This digest was independently recomputed from the sample manifest and matched th
 The application is a small Node.js 24 service with a responsive HTML/CSS/JavaScript dashboard, a pinned Stellar SDK and a separate unsigned-XDR lifecycle CLI. No database setup is needed for the evaluator.
 
 ```mermaid
-flowchart LR
+flowchart TD
     UI["Browser dashboard"] --> S["Node.js service"]
     S --> J["Published receipts"]
     S --> M["In-memory simulator"]

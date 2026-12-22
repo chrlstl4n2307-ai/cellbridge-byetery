@@ -91,6 +91,8 @@ The original handoff reported zero audit findings on December 20. The December 2
 
 The banner uses original typography and shapes, with the application palette. All five UI images are actual Playwright screenshots from the preserved application run on December 22, 2026, approximately 22:53 UTC. Screenshots were cropped to the corresponding browser viewport or component and optimized as PNGs. No fixture values, UI labels or blockchain results were fabricated.
 
+The published branch was loaded in a signed-out browser session. GitHub returned HTTP 200, displayed all six image assets and rendered both Mermaid diagrams. This also confirmed the public visibility of the documentation.
+
 | File | Content |
 | --- | --- |
 | [cellbridge-banner.png](assets/cellbridge-banner.png) | Original project banner |
