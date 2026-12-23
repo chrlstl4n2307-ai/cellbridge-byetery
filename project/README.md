@@ -46,4 +46,4 @@ The published page refers to the completed December 20 run; reproducing a new es
 
 ## Project documentation
 
-[Architecture](docs/ARCHITECTURE.md) · [Handoff](docs/HANDOFF.md) · [Evidence manifest](docs/DEMO-EVIDENCE.json) · [Receipt history](docs/LIVE-RECEIPTS.json) · [Pitch and 90-second recording script](docs/PITCH-AND-VIDEO.md) · [Changelog](CHANGELOG.md) · [Provenance](docs/PROVENANCE.md)
+[Architecture](docs/ARCHITECTURE.md) · [Handoff](docs/HANDOFF.md) · [Evidence manifest](docs/DEMO-EVIDENCE.json) · [Receipt history](docs/LIVE-RECEIPTS.json) · [Published video](https://youtu.be/mcyYHGGor48) · [Historical pitch script](docs/PITCH-AND-VIDEO.md) · [Changelog](CHANGELOG.md) · [Provenance](docs/PROVENANCE.md)
