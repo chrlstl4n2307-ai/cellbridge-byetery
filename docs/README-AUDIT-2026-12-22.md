@@ -6,6 +6,8 @@
 
 **Scope:** documentation branch `docs/readme-improvements`. Inspection of the original repository, a clean checkout, read-only Stellar calls and actual application captures. No new escrow transactions or application changes.
 
+This is the December 22 historical assessment. See the [December 23 final review](FINAL-REVIEW-2026-12-23.md) for the published video, CI, and subsequent verification.
+
 ## README assessment
 
 Scores are a reviewer assessment of documentation quality against the same criteria for both versions, independent of product maturity.

@@ -12,17 +12,47 @@ The prototype completed an end-to-end **Stellar Testnet** run on December 20, 20
 | :---: | :---: | :---: | :---: |
 | **4 / 4** | **10.00 test USDC** | **9.97 test USDC** | **15 / 15 passed** |
 
-[Explore the escrow](https://stellar.expert/explorer/testnet/contract/CDIENBHGN7NXVQ3E72EAYN2NZHL6LYEKD4I6JLPFX6QJBOBPH7VDOUJM) · [Run locally](#getting-started) · [Verify the receipts](#verified-testnet-results) · [Read the architecture](#architecture)
+[Watch the demo](https://youtu.be/mcyYHGGor48) · [Explore the escrow](https://stellar.expert/explorer/testnet/contract/CDIENBHGN7NXVQ3E72EAYN2NZHL6LYEKD4I6JLPFX6QJBOBPH7VDOUJM) · [Run locally](#getting-started)
 
-> **Project scope** — This is a hackathon prototype on Testnet, using demonstration recycling evidence and test assets with no monetary value. The original submission is preserved at [`fc5603b`](https://github.com/chrlstl4n2307-ai/cellbridge-byetery/commit/fc5603b0e7ede171a1de4e9e5154ccd6a54c4758). The presentation and documentation review were added on December 22, 2026, after the hackathon.
+> **Project scope** — This is a Testnet prototype with synthetic physical-service evidence and test assets with no monetary value. The [original submission](https://github.com/chrlstl4n2307-ai/cellbridge-byetery/commit/fc5603b0e7ede171a1de4e9e5154ccd6a54c4758) was delivered on December 20, 2026. Documentation, visual presentation and CI improvements on December 22–23 are post-hackathon work recorded in [PR #1](https://github.com/chrlstl4n2307-ai/cellbridge-byetery/pull/1).
+
+## Contents
+
+- [Getting Started](#getting-started) · [Demo](#demo) · [Verified Testnet Results](#verified-testnet-results)
+- [The Problem](#the-problem) · [Our Solution](#our-solution) · [How It Works](#how-it-works)
+- [How We Use Stellar](#how-we-use-stellar) · [Trustless Work V2](#trustless-work-v2-integration) · [Reflector](#reflector-integration)
+- [Architecture](#architecture) · [Repository Structure](#repository-structure) · [Testing and Reproducibility](#testing-and-reproducibility)
+- [Security and Limitations](#security-and-limitations) · [Roadmap](#roadmap) · [Author and License](#author-and-license)
+
+## Getting Started
+
+**Requirements** — Git and Node.js 24 (tested with 24.16.0). The evaluator needs no wallet, API key, environment file or database. An internet connection is required for fresh Stellar and Reflector reads.
+
+```sh
+git clone https://github.com/chrlstl4n2307-ai/cellbridge-byetery.git
+cd cellbridge-byetery/project
+npm ci
+npm test
+npm start
+```
+
+Open [http://127.0.0.1:3100](http://127.0.0.1:3100).
+
+1. Use **Testnet run** to inspect the confirmed escrow, four receipts, payment distribution, roles and SHA-256 commitment. Refresh the on-chain status and market quote with the read-only controls.
+2. Use **Interactive demo** to enact the four local role-gated transitions. Enter sample evidence in the attestation step. This mode runs in memory.
+3. Follow a receipt link or consult [Verified Testnet Results](#verified-testnet-results) to independently inspect the ledger.
+
+To reproduce the exact original submission, check out `fc5603b0e7ede171a1de4e9e5154ccd6a54c4758` from the repository root before running the commands in `project/`. The [developer guide](project/README.md) separately documents wallet-authorized preparation of a new Testnet run.
 
 ## Demo
 
-**Recorded walkthrough · 3 min 16 sec.** Public video link pending. The [original pitch and recording script](project/docs/PITCH-AND-VIDEO.md) describes the earlier 90-second submission plan.
+[![Watch the CellBridge × Byetery published demonstration on YouTube (2:58)](docs/assets/demo-thumbnail.png)](https://youtu.be/mcyYHGGor48)
+
+**[Watch the published walkthrough (2:58)](https://youtu.be/mcyYHGGor48).** The preview uses the actual application dashboard; the running time is the one reported by YouTube. The [original pitch script](project/docs/PITCH-AND-VIDEO.md) is preserved as a historical planning document.
 
 ![CellBridge Testnet dashboard displaying the four confirmed transactions, 10 USDC funded, 9.97 USDC received and zero escrow balance](docs/assets/dashboard.png)
 
-*Actual local application captured on December 22, 2026, with the on-chain status freshly verified. The UI images show the submitted application.*
+*Actual local application captured on December 22, 2026, with live contract state verified. The expanded captures show the payment, evidence, price reference and mobile view.*
 
 <details>
 <summary>Explore the payment, evidence, price reference and mobile view</summary>
@@ -114,7 +144,7 @@ The lifecycle CLI verifies the unsigned envelope's network, invocation, roles, r
 
 The dashboard reads the **Reflector Pulse SEP-40** oracle on Stellar Testnet for an external USDC/USD price reference. The Node service simulates `base`, `decimals`, `resolution` and `lastprice` calls and validates the returned quote, timestamp and empty authorization set. The interface labels quotes stale after three resolution intervals and reports unavailability when reads fail.
 
-On December 22, 2026 at 22:53:59 UTC, RPC returned **0.99976315766858 USD per external USDC**, observed at 22:50 UTC (ledger `6391276`). The feed was fresh at that check. The quote provides market context for the nominal service amount. Settlement remains the fixed 10 Testnet USDC contract amount.
+On December 23, 2026 at 03:05:57 UTC, RPC returned **0.99984863936331 USD per external USDC**, with a 03:05 UTC quote timestamp (ledger `6394299`). The feed was fresh at that check. The quote provides market context for the nominal service amount. Settlement remains the fixed 10 Testnet USDC contract amount.
 
 [Pulse contract](https://stellar.expert/explorer/testnet/contract/CCYOZJCOPG34LLQQ7N24YXBM7LL62R7ONMZ3G6WZAAYPB5OYKOMJRN63) · [SEP-40 specification](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0040.md) · [Reflector verification](project/docs/H4-REFLECTOR.md).
 
@@ -122,7 +152,7 @@ On December 22, 2026 at 22:53:59 UTC, RPC returned **0.99976315766858 USD per ex
 
 **Escrow** [`CDIENBHGN7NXVQ3E72EAYN2NZHL6LYEKD4I6JLPFX6QJBOBPH7VDOUJM`](https://stellar.expert/explorer/testnet/contract/CDIENBHGN7NXVQ3E72EAYN2NZHL6LYEKD4I6JLPFX6QJBOBPH7VDOUJM)
 
-All four lifecycle transactions executed successfully on December 20, 2026. The December 22 documentation review independently retrieved each receipt from Stellar RPC and Horizon, checked the function and source account, inspected successful SAC transfer events and reread the contract state.
+All four lifecycle transactions executed successfully on December 20, 2026. The December 22–23 documentation reviews independently retrieved each receipt from Stellar RPC and Horizon, checked its target contract, function and source account, inspected successful SAC transfer events and reread the contract state.
 
 | Lifecycle | UTC, December 20 | Ledger | Receipt |
 | --- | --- | ---: | --- |
@@ -139,7 +169,7 @@ All four lifecycle transactions executed successfully on December 20, 2026. The 
 | Platform fee | 0.00 |
 | Final escrow balance | **0.00** |
 
-The atomic release receipt contains exactly two successful SAC transfers, 9.97 to the plant and 0.03 to the protocol fee recipient. The network transaction fees total 0.2139256 test XLM, accounted for separately from USDC. At ledger `6391276`, the escrow was released, undisputed, with one of one milestone approvals, the published evidence commitment and a zero SAC balance.
+The atomic release receipt contains exactly two successful SAC transfers, 9.97 to the plant and 0.03 to the protocol fee recipient. The network transaction fees total 0.2139256 test XLM, accounted for separately from USDC. At ledger `6394299`, the escrow was released, undisputed, with one of one milestone approvals, the published evidence commitment and a zero SAC balance.
 
 **Evidence SHA-256**
 
@@ -149,7 +179,7 @@ The atomic release receipt contains exactly two successful SAC transfers, 9.97 t
 
 This digest was independently recomputed from the sample manifest and matched the on-chain milestone. Public receipts attest to execution on Testnet. The physical recycling description is demonstration data.
 
-[Full receipt JSON](project/docs/LIVE-RECEIPTS.json) · [Deployment](project/docs/H1-DEPLOYMENT.md) · [Funding](project/docs/H2-FUNDING.md) · [Evidence](project/docs/H3-EVIDENCE.md) · [Release](project/docs/H3-RELEASE.md) · [December 22 review](docs/README-AUDIT-2026-12-22.md).
+[Full receipt JSON](project/docs/LIVE-RECEIPTS.json) · [Deployment](project/docs/H1-DEPLOYMENT.md) · [Funding](project/docs/H2-FUNDING.md) · [Evidence](project/docs/H3-EVIDENCE.md) · [Release](project/docs/H3-RELEASE.md) · [Final verification](docs/FINAL-REVIEW-2026-12-23.md).
 
 ## Architecture
 
@@ -170,28 +200,9 @@ flowchart TD
     W --> E
 ```
 
-The read-only dashboard refreshes the confirmed escrow state and oracle quote from RPC, and displays the receipt history when the live state is unavailable. The interactive simulator maintains independent in-memory sample state and exercises the four role-gated transitions.
+The read-only dashboard refreshes escrow and oracle state from RPC, with the published receipt snapshot available if live state cannot be reached.
 
 [Architecture details](project/docs/ARCHITECTURE.md) · [Source provenance](project/docs/PROVENANCE.md).
-
-## Getting Started
-
-**Requirements** — Git and Node.js 24 (the tested version is 24.16.0). The evaluator requires an internet connection for live Testnet and Reflector reads. The local receipt snapshot and simulator remain usable without those reads.
-
-```sh
-git clone https://github.com/chrlstl4n2307-ai/cellbridge-byetery.git
-cd cellbridge-byetery/project
-npm ci
-npm test
-npm start
-```
-
-Open [http://127.0.0.1:3100](http://127.0.0.1:3100).
-
-- **Testnet run** opens the completed campaign, receipt links, payment distribution, role addresses and sample evidence. Select **Refresh on-chain status** or **Refresh quote** to make read-only RPC queries.
-- **Interactive demo** lets you create, fund, attest and release a local sample order. Choose the intended role and enter a demonstration description in the evidence step.
-
-The evaluator needs no wallet, API key or environment file. To reproduce the exact hackathon code, check out [the submission commit](https://github.com/chrlstl4n2307-ai/cellbridge-byetery/commit/fc5603b0e7ede171a1de4e9e5154ccd6a54c4758) before installing. The [developer guide](project/README.md) documents the separate process for preparing a new Testnet run with owner-authorized wallet operations.
 
 ## Repository Structure
 
@@ -199,9 +210,11 @@ The evaluator needs no wallet, API key or environment file. To reproduce the exa
 .
 ├── README.md
 ├── checkpoint.mjs         Original portable checkpoint
+├── .github/workflows/ci.yml
 ├── docs/
 │   ├── assets/            Banner and actual application captures
-│   └── README-AUDIT-2026-12-22.md
+│   ├── README-AUDIT-2026-12-22.md
+│   └── FINAL-REVIEW-2026-12-23.md
 └── project/
     ├── public/            Responsive evaluator interface
     ├── src/               HTTP service, simulator and RPC reads
@@ -216,7 +229,7 @@ The evaluator needs no wallet, API key or environment file. To reproduce the exa
 
 ## Testing and Reproducibility
 
-| Check | Original delivery, Dec 20 | Documentation review, Dec 22 |
+| Check | Original delivery, Dec 20 | Documentation review, Dec 23 |
 | --- | --- | --- |
 | Node.js | 24.16.0 | 24.16.0 |
 | `npm ci` | Completed | Completed from a clean checkout |
@@ -224,7 +237,7 @@ The evaluator needs no wallet, API key or environment file. To reproduce the exa
 | Real receipts | 4/4 | 4/4 reverified |
 | Browser walkthrough | Passed | Passed desktop, all four simulated actions and 390 px mobile layout |
 
-The test suite verifies role gating, duplicate and out-of-order actions, hashing and manifest consistency, deployment XDR validation, fund/release constraints, Reflector decimal scaling and authorization, and provider-response handling. Network results are verified independently through the public ledger.
+The test suite verifies role gating, duplicate and out-of-order actions, hashing and manifest consistency, deployment XDR validation, fund/release constraints, Reflector decimal scaling and authorization, and provider-response handling. [GitHub Actions](.github/workflows/ci.yml) installs the locked dependencies and runs this fixture-based suite on Node.js 24. The workflow requires no provider credentials or signing operations. Network results are verified independently through the public ledger.
 
 For a read-only check with the application running:
 
@@ -236,7 +249,7 @@ curl http://127.0.0.1:3100/api/oracle/quote
 
 On Windows PowerShell, use `curl.exe` or `Invoke-RestMethod`. Public RPC history has a bounded retention window, and Testnet may reset. The dashboard labels receipt-snapshot fallback accordingly.
 
-[Original handoff](project/docs/HANDOFF.md) · [Changelog](project/CHANGELOG.md) · [Documentation audit](docs/README-AUDIT-2026-12-22.md).
+[Developer handoff](project/docs/HANDOFF.md) · [Changelog](project/CHANGELOG.md) · [December 22 audit](docs/README-AUDIT-2026-12-22.md) · [Final documentation review](docs/FINAL-REVIEW-2026-12-23.md).
 
 ## Security and Limitations
 
