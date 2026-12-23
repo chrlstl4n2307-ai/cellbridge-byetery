@@ -4,6 +4,8 @@
 
 **Battery recycling escrow on Stellar · Build Your Bridge 2026**
 
+[![CI](https://github.com/chrlstl4n2307-ai/cellbridge-byetery/actions/workflows/ci.yml/badge.svg?branch=docs%2Freadme-improvements&event=push)](https://github.com/chrlstl4n2307-ai/cellbridge-byetery/actions/workflows/ci.yml?query=branch%3Adocs%2Freadme-improvements)
+
 CellBridge connects battery-lot recycling services with programmable B2B payments. A sponsoring company commits test USDC to an escrow, a recycling plant records a cryptographic evidence commitment, and the sponsor approves the milestone and releases payment through Trustless Work on Stellar.
 
 The prototype completed an end-to-end **Stellar Testnet** run on December 20, 2026. It combines Byetery's battery-domain validation with a role-based escrow workflow and a locally runnable dashboard for inspecting the public receipts.
@@ -236,6 +238,7 @@ The read-only dashboard refreshes escrow and oracle state from RPC, with the pub
 | `npm test` | 15/15 passed | 15/15 passed |
 | Real receipts | 4/4 | 4/4 reverified |
 | Browser walkthrough | Passed | Passed desktop, all four simulated actions and 390 px mobile layout |
+| Hosted CI | — | [15/15 passed on Node.js 24](https://github.com/chrlstl4n2307-ai/cellbridge-byetery/actions/runs/51234681840) |
 
 The test suite verifies role gating, duplicate and out-of-order actions, hashing and manifest consistency, deployment XDR validation, fund/release constraints, Reflector decimal scaling and authorization, and provider-response handling. [GitHub Actions](.github/workflows/ci.yml) installs the locked dependencies and runs this fixture-based suite on Node.js 24. The workflow requires no provider credentials or signing operations. Network results are verified independently through the public ledger.
 

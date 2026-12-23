@@ -12,6 +12,8 @@ The owner provided [the published video](https://youtu.be/mcyYHGGor48). YouTube'
 
 The preview uses the original CellBridge visual palette and an actual evaluator screenshot. The original banner, dashboard screenshots and Mermaid diagrams are retained. Quick start and the result summary are positioned before the longer technical sections. Navigation links address every major README section.
 
+Playwright inspected the published README on GitHub in both the light and dark themes. The browser confirmed all 15 navigation targets, seven image assets and both rendered Mermaid SVGs in each theme. The thumbnail is linked to the supplied YouTube URL. The link inspection returned HTTP 200 for every checked external URL and resolved all 83 relative Markdown file references at the first review pass.
+
 ## Read-only technical re-verification
 
 MCP Stellar Raven was consulted at 03:03–03:04 UTC on December 23. Official Stellar documentation results corroborated the following claims, and Scout resolved both integration projects by canonical slug.
@@ -52,6 +54,8 @@ Playwright loaded the actual local evaluator, observed all four receipt links, t
 
 The [CI workflow](../.github/workflows/ci.yml) runs `npm ci` and `npm test` on a GitHub-hosted Ubuntu runner with Node.js 24 for branch pushes and pull requests targeting main. It uses read-only repository permissions and does not persist checkout credentials, request private provider credentials, or execute Stellar lifecycle commands. The suite uses local fixtures and fake provider/RPC responses. Live ledger confirmation remains a separate read-only review.
 
+The first hosted [branch push run](https://github.com/chrlstl4n2307-ai/cellbridge-byetery/actions/runs/51234681840) and [PR run](https://github.com/chrlstl4n2307-ai/cellbridge-byetery/actions/runs/51234682439) both concluded success for commit `6add4642f1a40ed59738f0370499395d1f7654b2`. The logs show Node.js v24.24.0, 41 packages installed, 15 tests and 15 passes, zero failures. GitHub returned the actual branch-specific badge with the title `CI - passing` before it was added to the README.
+
 ## Repository presentation and proposed release
 
 GitHub reports the repository is public. Suggested repository description:
@@ -66,4 +70,14 @@ The [organizer's published timeline](https://www.risein.com/programs/build-your-
 
 ## Rubric
 
-The assessment will be finalized against the requested 100-point rubric once GitHub Actions and the published README rendering have been verified on the branch. No pending check is treated as passed.
+| Criterion | Maximum | Awarded | Verified basis |
+| --- | ---: | ---: | --- |
+| Description and value proposition | 15 | 15 | Clear concept and physical/payment coordination problem, scope stated at the top. |
+| Verifiable Stellar evidence | 20 | 20 | Four independent RPC/Horizon results, contract linkage, precise SAC events, state, SHA-256 and quote. |
+| Installation and reproducibility | 15 | 15 | Fresh Node 24 installation, 15/15 unit tests and desktop/mobile walkthrough. |
+| Technical documentation and accuracy | 20 | 20 | Raven and primary sources corroborate integration claims; evidence boundaries, dependencies and operational limitations are documented. |
+| Visual presentation | 15 | 14 | Original banner, actual captures, clickable published video, light and dark rendering, both Mermaid diagrams. The supplied recording is 2:58 and the requested 3:16 edition remains unverified. |
+| Evaluation ease and automation | 15 | 15 | Quick-start, 15 validated navigation links, receipt links, handoff, successful hosted CI and an evidence-backed badge. |
+| **Total** | **100** | **99** | The documented video duration discrepancy accounts for the remaining point. |
+
+This is a documentation and evaluator-quality score, rather than a measure of production readiness. Pending licensing, dependency remediation, physical-service certification, release publication and organizer approval receive no credit as delivered capabilities.
