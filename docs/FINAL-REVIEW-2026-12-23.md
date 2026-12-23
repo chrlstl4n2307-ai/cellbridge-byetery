@@ -68,6 +68,8 @@ Proposed release title: **CellBridge × Byetery v0.1.0 — Original hackathon su
 
 The [organizer's published timeline](https://www.risein.com/programs/build-your-bridge-hackathon) sets the submission cutoff on December 20 and judging from December 21–29. No explicit authorization for post-deadline documentation changes was established from the public rules reviewed. The tag is local, with no remote tag or release created. The PR remains open pending organizer confirmation. The owner must also decide the project license.
 
+**Authorization update (December 23, 2026):** the owner subsequently confirmed that the organizers permit the post-submission documentation improvements and authorized the history-preserving PR merge and [release publication](https://github.com/chrlstl4n2307-ai/cellbridge-byetery/releases/tag/v0.1.0-hackathon). The release is pinned to the original December 20 submission commit and the CI badge targets main. The licensing decision remains pending.
+
 ## Rubric
 
 | Criterion | Maximum | Awarded | Verified basis |

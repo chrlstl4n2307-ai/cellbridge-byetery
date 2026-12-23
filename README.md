@@ -4,7 +4,7 @@
 
 **Battery recycling escrow on Stellar · Build Your Bridge 2026**
 
-[![CI](https://github.com/chrlstl4n2307-ai/cellbridge-byetery/actions/workflows/ci.yml/badge.svg?branch=docs%2Freadme-improvements&event=push)](https://github.com/chrlstl4n2307-ai/cellbridge-byetery/actions/workflows/ci.yml?query=branch%3Adocs%2Freadme-improvements)
+[![CI](https://github.com/chrlstl4n2307-ai/cellbridge-byetery/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/chrlstl4n2307-ai/cellbridge-byetery/actions/workflows/ci.yml?query=branch%3Amain)
 
 CellBridge connects battery-lot recycling services with programmable B2B payments. A sponsoring company commits test USDC to an escrow, a recycling plant records a cryptographic evidence commitment, and the sponsor approves the milestone and releases payment through Trustless Work on Stellar.
 
